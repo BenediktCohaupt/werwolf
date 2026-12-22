@@ -15,10 +15,8 @@ Spielleitung und Schülerkarten für Werwolf-Runden in der Klasse.
 ## Auf dem iPhone installieren
 App in Safari öffnen → Share → „Add to Home Screen“
 
-## Firebase einrichten (einmalig)
-1. **Realtime Database → Regeln:** Inhalt von `database.rules.json` einfügen → Veröffentlichen
-2. **Authentication → Anmeldemethode:** „Anonym“ aktivieren
-3. **Projekteinstellungen → Allgemein:** Web-API-Schlüssel in `index.html` bei `FB.key` eintragen
+## Firebase (eingerichtet)
+Projekt `werwolf-e5ff0`: Realtime Database mit den Regeln aus `database.rules.json`, Anmeldemethode „Anonym“, Web-App „Werwolf“. Werden die Regeln hier geändert, müssen sie auch in der Firebase-Konsole neu veröffentlicht werden.
 
 ## Dateien
 - `index.html` – Oberfläche, `spiel.js` – Spiellogik, `qr.js` – QR-Code (qrcode-generator, MIT)
