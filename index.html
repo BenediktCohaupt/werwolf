@@ -118,7 +118,7 @@ main{flex:1;position:relative;overflow:hidden}
 .pk{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--btn);padding:6px 12px;text-align:left;font-weight:500}
 .pk span{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .pk.on{border-color:var(--acc);background:var(--tint);color:var(--acc)}.pk.on::before{content:"✓ "}
-.vb{position:relative;overflow:hidden}.vb i{position:absolute;left:0;top:0;bottom:0;background:#f5a74226;transition:width .4s}.vb>*:not(i){position:relative}
+.vb:disabled{opacity:1;cursor:default}.vb{position:relative;overflow:hidden}.vb i{position:absolute;left:0;top:0;bottom:0;background:#f5a74226;transition:width .4s}.vb>*:not(i){position:relative}
 
 /* Detailkarte */
 .ov{position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);z-index:50;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
@@ -280,6 +280,8 @@ async function token(force){
     AU={uid:j.localId,rt:j.refreshToken,t:j.idToken,exp:Date.now()+j.expiresIn*1000};LS.set('auth',AU);return AU.t;
   }finally{auP=null}})();
 }
+/* Zusätzliche anonyme Kennung, ohne die eigene Anmeldung zu ändern */
+async function signUp(){const r=await req('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});const j=await r.json().catch(()=>({}));if(!r.ok||!okUid(j.localId))throw new Error('Anmeldung fehlgeschlagen');return{uid:j.localId,rt:j.refreshToken}}
 async function db(method,path,body){
   for(let a=0;;a++){const t=await token(a>0);
     const r=await req(`${FB.url}/${path}.json?auth=${t}`,{method,...(body!==undefined?{body:JSON.stringify(body)}:{})});
@@ -329,7 +331,7 @@ function cleanG(g){
     res:R&&{when:R.when==='abend'?'abend':'morgen',shown:R.shown===true,note:str(R.note,120),deaths:(R.deaths||[]).filter(d=>d&&ids.has(d.p)).map(d=>({p:d.p,c:str(d.c,10)})),saved:(R.saved||[]).filter(d=>d&&ids.has(d.p)).map(d=>({p:d.p,by:str(d.by,10)}))},
     pend:(Array.isArray(g.pend)?g.pend:[]).filter(x=>x&&ids.has(x.p)&&['jaeger','hauptmann','suendenbock','ritter','baer','maertyrerin','magd'].includes(x.t)).map(x=>({t:x.t,p:x.p})),
     sub:['wahl','reden','stimme'].includes(g.sub)?g.sub:'',vote:null,voteN:int(g.voteN,0,999),onlyVote:Array.isArray(g.onlyVote)?idl(g.onlyVote):null,win:WIN[g.win]?g.win:null,players:pl};
-  if(g.vote){o.vote={id:int(g.vote.id,0,999),open:g.vote.open===true,hand:{}};for(const k in g.vote.hand||{})if(ids.has(k))o.vote.hand[k]=int(g.vote.hand[k],0,MAX)}
+  if(g.vote){o.vote={id:int(g.vote.id,0,999),open:g.vote.open===true,hand:{},...(g.vote.cap===true?{cap:true}:{})};for(const k in g.vote.hand||{})if(ids.has(k))o.vote.hand[k]=int(g.vote.hand[k],0,MAX)}
   if((o.phase==='nacht'&&(o.step<0||o.step>=ORDER.length))||(o.phase==='ergebnis'&&!o.res)||(o.phase==='ende'&&!o.win))return null;
   if(o.phase==='tag'&&!o.sub)o.sub='reden';if(o.sub==='stimme'&&!o.vote)o.sub='reden';return o;
 }
@@ -360,16 +362,18 @@ function pubState(){
   const end=g.phase==='ende',ph=g.phase==='karten'?'karten':g.phase==='nacht'?'nacht':end?'ende':'tag',o={phase:ph,round:g.round,rev:H.rev,players:{}};
   g.players.forEach(p=>{const q={n:p.n,a:p.a};if(end||(!p.a&&g.reveal)||(p.seen&&(g.reveal||p.r==='reineseele')))q.r=p.r;if(p.g)q.g=p.g;if(end&&p.w&&!isW(p.r))q.w=true;if(ph==='tag'){if(g.x.away===p.id)q.aw=true;if(g.x.mute===p.id)q.mu=true;if(g.x.rabe===p.id)q.rb=true}if(g.cap===p.id)q.cap=true;if(p.a&&!mayVote(g,p))q.nv=true;o.players[p.id]=q});
   if(g.phase==='ergebnis'&&g.res)o.news={w:g.res.when,d:g.res.deaths.map(d=>d.p).join(','),s:g.res.when==='abend'&&(g.res.saved.find(s=>s.by==='depp'||s.by==='prinz')||{}).by||'',c:g.x.cond&&g.pend.length?g.x.cond:'',b:g.res.when==='morgen'&&!!g.x.growl};
-  if(g.vote)o.vote={id:g.vote.id,open:g.vote.open};
+  if(g.vote)o.vote={id:g.vote.id,open:g.vote.open,cap:!!g.vote.cap};if(g.phase==='tag')o.sub=g.sub;
   if(end){o.win=g.win;o.co=(g.x.co||[]).join(',')}
   return o;
 }
 let wipe=null,pushing=false,again=false,lastPush='',pTimer=null;
 function push(){if(!online()||!H.code)return;clearTimeout(pTimer);pTimer=setTimeout(doPush,120)}
+/* Was genau eine Person über sich selbst sehen darf */
+const privOf=(g,p)=>({pid:p.id,r:p.r,...(p.love&&g.phase!=='nacht'?{love:g.players.filter(q=>q.love&&q!==p).map(q=>q.n).join(', ')}:{}),...(p.ch&&g.phase!=='nacht'?{ch:true}:{}),...(p.w&&!isW(p.r)&&g.phase!=='nacht'?{w:true}:{}),...(wolf(p)&&!(g.phase==='nacht'&&!isW(p.r))||p.r==='guenstling'?{pack:g.players.filter(q=>wolf(q)&&q!==p).map(q=>q.n).join(', ')}:{}),...(p.cu&&g.phase!=='nacht'?{cu:true}:{}),...(['schwester','bruder'].includes(p.r)?{sib:g.players.filter(q=>q.r===p.r&&q!==p).map(q=>q.n).join(', ')}:{})});
 async function doPush(){
   if(pushing){again=true;return}
   const g=G();if(g&&g.phase==='ergebnis'&&!g.res.shown)return; // Nachtergebnis erst zeigen, wenn das Dorf geweckt wird
-  const priv={};if(g)g.players.forEach(p=>{if(p.uid)priv['priv/'+p.uid]={pid:p.id,r:p.r,...(p.love&&g.phase!=='nacht'?{love:g.players.filter(q=>q.love&&q!==p).map(q=>q.n).join(', ')}:{}),...(p.ch&&g.phase!=='nacht'?{ch:true}:{}),...(p.w&&!isW(p.r)&&g.phase!=='nacht'?{w:true}:{}),...(wolf(p)&&!(g.phase==='nacht'&&!isW(p.r))||p.r==='guenstling'?{pack:g.players.filter(q=>wolf(q)&&q!==p).map(q=>q.n).join(', ')}:{}),...(p.cu&&g.phase!=='nacht'?{cu:true}:{}),...(['schwester','bruder'].includes(p.r)?{sib:g.players.filter(q=>q.r===p.r&&q!==p).map(q=>q.n).join(', ')}:{})}});
+  const priv={};if(g)g.players.forEach(p=>{if(p.uid)priv['priv/'+p.uid]=privOf(g,p)});
   const ch={};if(!(g&&g.phase==='nacht')||Object.keys(sentPriv).length===0)for(const k in priv)if(JSON.stringify(sentPriv[k])!==JSON.stringify(priv[k]))ch[k]=priv[k];
   if(Object.keys(ch).length){H.rev++;save()}
   const wp=wipe,body={...(wp||{}),...ch,pub:pubState()},s=JSON.stringify(body);if(s===lastPush&&!wp)return;
@@ -574,17 +578,22 @@ function resList(g,secret){
 }
 const tfmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function vTag(g){
-  let h=scene('tag',`Tag ${g.round}`,g.sub==='wahl'?'Wahl des Hauptmanns':g.sub==='stimme'?'Abstimmung':'Das Dorf berät sich');
-  if(g.sub==='wahl'){CH={min:1,max:1};return h+say('Wählt per Handzeichen einen Hauptmann. Seine Stimme zählt doppelt.')+picks(alive(g))+foot('Zum Hauptmann ernennen','cap',!SEL.length,'Wähle die Person mit den meisten Stimmen.')+'<p class="c"><button class="ib" data-a="nocap">Ohne Hauptmann spielen</button></p>'}
-  const phones=online()&&g.players.some(p=>p.a&&p.uid);
+  let h=scene('tag',`Tag ${g.round}`,g.sub==='wahl'||(g.vote&&g.vote.cap)?'Wahl des Hauptmanns':g.sub==='stimme'?'Abstimmung':'Das Dorf berät sich');
+  const phones=online()&&!X.hand&&g.players.some(p=>p.uid&&mayVote(g,p)),byHand=t=>phones?`<p class="c"><button class="ib" data-a="hand">${t}</button></p>`:X.hand?'<p class="c"><button class="ib" data-a="hand">Doch über die Handys</button></p>':'';
+  if(g.sub==='wahl'){CH={min:1,max:1};
+    return h+(phones?say('Überlegt gemeinsam, wer Hauptmann werden soll. Danach wählt ihr auf dem Handy.')+foot('Wahl auf den Handys freigeben','votecap')+byHand('Ohne Handys wählen')
+      :say('Wählt per Handzeichen einen Hauptmann. Seine Stimme zählt doppelt.')+picks(cands(g))+foot('Zum Hauptmann ernennen','cap',!SEL.length,'Wähle die Person mit den meisten Stimmen.')+byHand())+'<p class="c"><button class="ib" data-a="nocap">Ohne Hauptmann spielen</button></p>'}
   if(g.sub==='reden'){CH={min:0,max:1};
-    return h+`<div class="card"><div class="row"><div class="gr"><b>Diskussion</b><div class="mu sm">Zeit für das Dorf</div></div><b id="tm" style="font-size:26px;font-weight:800">${tfmt(tEnd?Math.max(0,Math.ceil((tEnd-Date.now())/1000)):H.min*60)}</b><button class="ib" data-a="timer">${tEnd?'Stopp':'Start'}</button></div></div>`+
-    hints(g)+(g.onlyVote?`<p class="sm" style="color:var(--acc)">Heute stimmen nur ab: ${g.onlyVote.filter(i=>P(g,i).a).map(i=>esc(nm(i))).join(', ')||'niemand'}</p>`:'')+
-    (phones?`<button class="ib big" data-a="vote" style="margin-bottom:6px">Abstimmung auf den Handys starten</button>`:'')+`<p>Wen verurteilt das Dorf?</p>`+picks(cands(g))+tie(g)+foot(SEL.length?`${nm(SEL[0])} verurteilen`:'Niemanden verurteilen','condemn')}
-  const t=tally(g,VOTES),mx=Math.max(1,...Object.values(t.c)),man=g.players.some(p=>p.a&&!p.uid);CH={min:0,max:1};
+    h+=`<div class="card"><div class="row"><div class="gr"><b>Diskussion</b><div class="mu sm">Zeit für das Dorf</div></div><b id="tm" style="font-size:26px;font-weight:800">${tfmt(tEnd?Math.max(0,Math.ceil((tEnd-Date.now())/1000)):H.min*60)}</b><button class="ib" data-a="timer">${tEnd?'Stopp':'Start'}</button></div></div>`+
+    hints(g)+(g.onlyVote?`<p class="sm" style="color:var(--acc)">Heute stimmen nur ab: ${g.onlyVote.filter(i=>P(g,i).a).map(i=>esc(nm(i))).join(', ')||'niemand'}</p>`:'');
+    return phones?h+say('Besprecht euch: Wer könnte ein Werwolf sein? Danach stimmt ihr auf dem Handy ab.')+foot('Abstimmung freigeben','vote')+byHand('Ohne Handys entscheiden')
+      :h+`<p>Wen verurteilt das Dorf?</p>`+picks(cands(g))+tie(g)+foot(SEL.length?`${nm(SEL[0])} verurteilen`:'Niemanden verurteilen','condemn')+byHand()}
+  const t=tally(g,VOTES),cap=g.vote.cap,open=g.vote.open,mx=Math.max(1,...Object.values(t.c)),man=g.players.some(p=>!p.uid&&mayVote(g,p)),all=t.can>0&&!t.miss.length;CH={min:0,max:1};
   const list=cands(g).slice().sort((a,b)=>(t.c[b.id]||0)-(t.c[a.id]||0));
-  return h+`<div class="card"><div class="row"><div class="gr"><b>${t.given} von ${t.can} haben abgestimmt</b><div class="mu sm">${t.lead.length>1?'Gleichstand: '+t.lead.map(i=>esc(nm(i))).join(', '):t.lead.length?'Vorne: '+esc(nm(t.lead[0])):'Noch keine Stimmen'}</div></div>${g.vote.open?`<button class="ib" data-a="vclose">Beenden</button>`:'<span class="bdg">beendet</span>'}</div></div>`+
-  `<p>Tippe an, wen das Dorf verurteilt.</p>`+list.map(p=>`<div class="row" style="margin-bottom:6px"><button class="pk vb gr${SEL.includes(p.id)?' on':''}" data-pick="${p.id}"><i style="width:${(t.c[p.id]||0)/mx*100}%"></i><b style="float:right">${t.c[p.id]||0}</b><em style="font-style:normal">${esc(p.n)}</em><span>${esc(tag(p)||' ')}</span></button>${man?`<div class="step"><button class="ib" data-hand="${p.id},-1" aria-label="Handzeichen weniger">−</button><button class="ib" data-hand="${p.id},1" aria-label="Handzeichen mehr">+</button></div>`:''}</div>`).join('')+(man?'<p class="mu sm">Mit − und + zählst du Handzeichen von Spielern ohne Handy dazu.</p>':'')+tie(g,t)+foot(SEL.length?`${nm(SEL[0])} verurteilen`:'Niemanden verurteilen','condemn');
+  h+=`<div class="card"><div class="row"><div class="gr"><b>${t.given} von ${t.can} haben abgestimmt</b><div class="mu sm">${t.lead.length>1?'Gleichstand: '+und(t.lead.map(i=>esc(nm(i)))):t.lead.length?'Vorne: '+esc(nm(t.lead[0])):'Noch keine Stimmen'}</div></div><span class="bdg ${open?'g':''}">${open?'läuft':'beendet'}</span></div>${t.miss.length?`<p class="sm" style="margin:8px 0 0"><span class="mu">${open?'Es fehlen noch:':'Nicht abgestimmt:'}</span> ${t.miss.map(i=>esc(nm(i))).join(', ')}</p>`:all?'<p class="sm" style="margin:8px 0 0;color:#7ee2a6">Alle Handys haben abgestimmt.</p>':''}</div>`+
+  (open?'':`<p>${cap?'Tippe an, wer Hauptmann wird.':'Tippe an, wen das Dorf verurteilt.'}</p>`)+list.map(p=>`<div class="row" style="margin-bottom:6px"><button class="pk vb gr${SEL.includes(p.id)?' on':''}" ${open?'disabled':''} data-pick="${p.id}"><i style="width:${(t.c[p.id]||0)/mx*100}%"></i><b style="float:right">${t.c[p.id]||0}</b><em style="font-style:normal">${esc(p.n)}</em><span>${esc(tag(p)||' ')}</span></button>${man?`<div class="step"><button class="ib" data-hand="${p.id},-1" aria-label="Handzeichen weniger">−</button><button class="ib" data-hand="${p.id},1" aria-label="Handzeichen mehr">+</button></div>`:''}</div>`).join('')+(man?'<p class="mu sm">Mit − und + zählst du Handzeichen von Spielern ohne Handy dazu.</p>':'');
+  if(open)return h+foot('Abstimmung beenden','vclose');
+  return h+(cap?'':tie(g,t))+`<p class="c"><button class="ib${t.lead.length>1?' on':''}" data-a="${cap?'votecap':'vote'}">Noch einmal abstimmen</button></p>`+(cap?foot(SEL.length?`${nm(SEL[0])} wird Hauptmann`:'Zum Hauptmann ernennen','cap',!SEL.length,'Wähle eine Person.'):foot(SEL.length?`${nm(SEL[0])} verurteilen`:'Niemanden verurteilen','condemn'));
 }
 const tie=(g,t)=>{const b=bock(g);return b?`<p class="c"><button class="ib${t&&t.lead.length>1?' on':''}" data-a="bock">Gleichstand: Sündenbock ${esc(b.n)} trifft es</button></p>`:''};
 function vEnde(g){const w=WIN[g.win];
@@ -602,29 +611,49 @@ function vKarten(){
 }
 /* ---------- Tab QR-Code ---------- */
 const link=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'#'+H.code;
-function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Mitspielen"><path fill="#000" d="${d}"/></svg>`}
+function qrSvg(t,l){const q=qrcode(0,l||'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Mitspielen"><path fill="#000" d="${d}"/></svg>`}
 function vQr(){
   if(!online())return`<div class="empty"><b>Die Datenbank ist noch nicht verbunden</b>Bis dahin kannst du im Tab Spieler Namen eintragen und jedem seine Karte auf diesem Handy zeigen.<p style="margin-top:14px"><button class="ib acc" data-go="Spieler">Namen eintragen</button></p></div>`;
   if(!H.code)return`<div class="empty"><b>Noch kein Raum offen</b>Öffne einen Raum. Danach scannen die Schüler den QR-Code und geben ihren Namen ein.</div><button class="ib acc big" data-a="room">Raum öffnen</button>`;
   const l=lobby().filter(p=>p.uid);
   return`<button class="qr" data-a="qrbig" style="display:block;border:0" aria-label="QR-Code groß zeigen">${qrSvg(link())}</button><div class="code">${H.code}</div><p class="c mu sm" style="margin:0 auto 12px">Tippe auf den Code, um ihn groß zu zeigen.</p>
   <div class="row" style="justify-content:center;margin-bottom:14px"><button class="ib" data-a="copy">Link kopieren</button><span class="row sm mu"><i class="dot ${NET}"></i>${NET==='ok'?'Live verbunden':NET==='bad'?'Verbindung gestört':'Verbinde …'}</span></div>
-  <h3>${G()?'Das Spiel läuft':l.length?`${l.length} ${l.length===1?'Schüler ist':'Schüler sind'} dabei`:'Warte auf Schüler …'}</h3>${G()?'<p class="mu sm">Neue Schüler können erst in der nächsten Runde dazukommen.</p>':`<div class="chips">${l.map(p=>`<span class="chip">${esc(p.n)}</span>`).join('')}</div>`}`;
+  <h3>${G()?'Das Spiel läuft':l.length?`${l.length} ${l.length===1?'Schüler ist':'Schüler sind'} dabei`:'Warte auf Schüler …'}</h3>${G()?'<p class="mu sm">Wer schon mitspielt und die Seite geschlossen hat, scannt diesen Code auf demselben Handy einfach noch einmal. Klappt das nicht: Tab Spieler → Name antippen → QR-Code zum Wiedereinsteigen. Neue Schüler kommen in der nächsten Runde dazu.</p>':`<div class="chips">${l.map(p=>`<span class="chip">${esc(p.n)}</span>`).join('')}</div>`}`;
 }
 /* ---------- Tab Spieler ---------- */
 function vSpieler(){
   const g=G();
   if(!g){const l=lobby();return`<label class="f" for="mn" style="margin-top:0">Spieler ohne Handy eintragen</label><div class="row"><input id="mn" class="gr" maxlength="16" autocomplete="off" placeholder="Name"><button class="ib acc" data-a="add">Eintragen</button></div>
-    <p class="mu sm" style="margin:12px auto 4px">${l.length} ${l.length===1?'Spieler':'Spieler'}</p>${l.map(p=>`<div class="li">${im('rueckseite')}<div class="t"><b>${esc(p.n)}</b><span>${p.uid?'mit Handy':'ohne Handy'}</span></div><button class="ib" data-rm="${p.uid||p.id}" aria-label="${esc(p.n)} entfernen">✕</button></div>`).join('')||'<div class="empty"><b>Noch niemand dabei</b>Trage Namen ein oder lass die Schüler den QR-Code scannen.</div>'}`}
+    <p class="mu sm" style="margin:12px auto 4px">${l.length} ${l.length===1?'Spieler':'Spieler'}</p>${l.map(p=>`<div class="li">${im('rueckseite')}<div class="t"><b>${esc(p.n)}</b><span>${p.uid?'mit Handy':'ohne Handy'}</span></div>${online()&&H.code?`<button class="ib" data-back="${p.uid||p.id}" aria-label="QR-Code für ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4M14 20v1"/></svg></button>`:''}<button class="ib" data-rm="${p.uid||p.id}" aria-label="${esc(p.n)} entfernen">✕</button></div>`).join('')||'<div class="empty"><b>Noch niemand dabei</b>Trage Namen ein oder lass die Schüler den QR-Code scannen.</div>'}`}
   const f={alle:()=>true,lebt:p=>p.a,tot:p=>!p.a,wolf:p=>p.a&&wolf(p)}[FILT]||(()=>true),l=g.players.filter(f);
   return`<div class="row" style="flex-wrap:wrap">${[['alle','Alle'],['lebt','Lebende'],['tot','Tote'],['wolf','Werwölfe']].map(x=>`<button class="ib${FILT===x[0]?' on':''}" data-f="${x[0]}">${FILT===x[0]?'✓ ':''}${x[1]}</button>`).join('')}</div><p class="mu sm" style="margin:10px auto 4px">${l.length} von ${g.players.length} · nur für die Spielleitung</p>`+
   (l.map(p=>`<button class="li ${p.a?'':'dead'}" data-pl="${p.id}">${im(p.r)}<div class="t"><b>${esc(p.n)}</b><span>${rn(p.r)}${tag(p)?' · '+esc(tag(p)):''}${p.a&&g.phase==='nacht'&&g.nt.prot===p.id?' · geschützt':''}${p.uid?'':' · ohne Handy'}</span></div><span class="bdg ${p.a?'g':'r'}">${p.a?'lebt':'tot'}</span></button>`).join('')||'<div class="empty"><b>Niemand in dieser Liste</b>Wähle oben „Alle“.</div>');
 }
+/* Neue anonyme Kennung für eine Person anlegen, Karte dorthin umziehen, QR-Code zeigen.
+   Der QR-Code enthält nur den Zugang zu dieser einen Karte. Das alte Gerät verliert ihn. */
+const BACK={};
+async function backQr(ref){
+  if(!online()||!H.code){toast('Öffne zuerst im Tab QR-Code einen Raum');return}
+  const code=H.code,find=()=>G()?P(G(),ref):lobby().find(p=>(p.uid||p.id)===ref);let p=find();if(!p)return;
+  let b=p.uid&&BACK[p.uid];
+  if(!b){toast('QR-Code wird erstellt …');
+    try{
+      const a=await signUp();p=find();if(!p||H.code!==code)return;const old=p.uid,body={['join/'+a.uid]:{n:p.n}};if(old)body['join/'+old]=null;
+      if(G()){const k=old&&sentPriv['priv/'+old]||privOf(G(),p);H.rev++;body['priv/'+a.uid]=k;if(old)body['priv/'+old]=null;body['pub/rev']=H.rev;
+        await db('PATCH','rooms/'+code,body);p=P(G(),ref);p.uid=a.uid;delete sentPriv['priv/'+old];sentPriv['priv/'+a.uid]=k;lastPush='';
+        HIST=HIST.map(t=>{const o=JSON.parse(t);if(o)o.players.forEach(q=>{if(q.id===ref)q.uid=a.uid});return JSON.stringify(o)})}
+      else{await db('PATCH','rooms/'+code,body);H.man=H.man.filter(m=>m.id!==ref);JOIN[a.uid]={n:p.n};if(old)delete JOIN[old]}
+      b=BACK[a.uid]={rt:a.rt,n:p.n};save();push();render();
+    }catch(e){toast('QR-Code konnte nicht erstellt werden – '+e.message);return}}
+  const u=link()+'.'+encodeURIComponent(b.rt),e=$('#qrBig');e.innerHTML=`<b style="font-size:24px">${esc(b.n)}</b><span style="margin:2px 0 12px">Mit der Kamera scannen und weiterspielen</span>${qrSvg(u,'L')}<span style="margin-top:12px">Nur für ${esc(b.n)}. Tippen zum Schließen.</span>`;e.hidden=false;$('#toast').classList.remove('on');
+}
 function plSheet(id){
   const g=G(),p=P(g,id);if(!p)return;
   sheet(p.n,`<p>${rn(p.r)} · ${p.a?'lebt':'ausgeschieden'}${tag(p)?' · '+esc(tag(p)):''}</p><button class="ib acc big" data-a="show">Karte zeigen</button><p class="mu sm">Zum Vorzeigen für Spieler ohne Handy. Die Karte liegt zuerst verdeckt.</p>
+   ${online()&&H.code?`<h3>Seite verloren?</h3><button class="ib" data-a="back">${p.uid?'QR-Code zum Wiedereinsteigen':'QR-Code: auf eigenem Handy spielen'}</button><p class="mu sm">${p.uid?'Erst den normalen QR-Code versuchen: Auf demselben Handy führt er direkt zurück. Dieser hier klappt immer, auch auf einem anderen Handy. Ein noch offenes altes Fenster kann dadurch abgemeldet werden.':'Danach stimmt die Person selbst auf dem Handy ab.'}</p>`:''}
    <h3>Korrigieren</h3><button class="ib" data-a="toggle">${p.a?'Als tot markieren':'Wieder zum Leben erwecken'}</button><p class="mu sm">Nur für Fehler der Spielleitung. Folgen wie Liebeskummer werden dabei nicht ausgelöst.</p>`,e=>{const a=e.target.closest('[data-a]');if(!a)return;
     if(a.dataset.a==='show'){closeSheet();openCard(p.r,null,p.n)}
+    if(a.dataset.a==='back'){closeSheet();backQr(id)}
     if(a.dataset.a==='toggle'){closeSheet();commit(()=>{p.a=!p.a;if(!p.a&&g.cap===id)g.cap=null});toast(`${p.n} ${P(G(),id).a?'lebt wieder':'ist als tot markiert'}`,'Rückgängig',undo)}});
 }
 /* ---------- Tab Optionen ---------- */
@@ -690,10 +719,12 @@ const A={
   pend(){const b=G().res.deaths.length;const y=X.take===1,t=G().pend[0].t;commit(()=>doPend(G(),SEL.slice(),y));if(t==='baer')toast(G().x.growl?'Der Bär brummt!':'Der Bär bleibt still');fxAll(G().res.deaths.slice(b).map(d=>({t:'tod',p:[d.p]})))},
   on(){stopT();commit(()=>goOn(G()))},
   wolfwin(){commit(()=>endGame(G(),'wolf'))},
-  cap(){const s=SEL[0];commit(()=>{G().cap=s;G().capDone=true;G().sub='reden'});toast(nm(s)+' ist Hauptmann')},
+  cap(){const s=SEL[0];commit(()=>{G().cap=s;G().capDone=true;G().vote=null;G().sub='reden'});toast(nm(s)+' ist Hauptmann')},
   nocap(){commit(()=>{G().capDone=true;G().sub='reden'})},
   timer(){if(tEnd){stopT();render();return}tEnd=Date.now()+H.min*60000;render();timer=setInterval(()=>{const s=Math.max(0,Math.ceil((tEnd-Date.now())/1000)),e=$('#tm');if(e)e.textContent=tfmt(s);if(!s){stopT();haptic(400);toast('Die Diskussionszeit ist um');render()}},500)},
-  vote(){stopT();clearVotes();commit(()=>openVote(G()))},
+  vote(){stopT();clearVotes();commit(()=>openVote(G()));toast('Abstimmung ist freigegeben')},
+  votecap(){clearVotes();commit(()=>openVote(G(),true));toast('Wahl ist freigegeben')},
+  hand(){const h=!X.hand;X={hand:h};SEL=[];render()},
   vclose(){commit(()=>{G().vote.open=false});const t=tally(G(),VOTES);if(t.lead.length===1){SEL=[t.lead[0]];render()}},
   condemn(){stopT();const s=SEL[0]||null;commit(()=>condemn(G(),s));fxAll(G().res.deaths.map(d=>({t:'tod',p:[d.p]})))},
   bock(){stopT();const b=bock(G());commit(()=>condemn(G(),b.id,true));fxAll(G().res.deaths.map(d=>({t:'tod',p:[d.p]})))},
@@ -718,6 +749,7 @@ $('#host').addEventListener('click',e=>{
   if(b=q('[data-min]')){H.min=int(H.min+ +b.dataset.min,1,15);save();return render()}
   if(b=q('[data-f]')){FILT=b.dataset.f;return render()}
   if(b=q('[data-pl]'))return plSheet(b.dataset.pl);
+  if(b=q('[data-back]'))return void backQr(b.dataset.back);
   if(b=q('[data-rm]')){const id=b.dataset.rm,m=H.man.findIndex(p=>p.id===id),o=m>=0?H.man.splice(m,1)[0]:null;if(!o)H.out.push(id);save();push();render();toast('Entfernt','Rückgängig',()=>{if(o)H.man.push(o);else H.out=H.out.filter(u=>u!==id);save();push();render()});return}
   if(b=q('[data-hand]')){const[id,d]=b.dataset.hand.split(',');const h=G().vote.hand;h[id]=int((h[id]||0)+ +d,0,MAX);save();return render()}
   if(b=q('[data-heal]')){X.heal=X.heal===b.dataset.heal?null:b.dataset.heal;return render()}
@@ -737,23 +769,28 @@ function cleanPub(p){
   if(!p||typeof p!=='object'||!['lobby','karten','nacht','tag','ende'].includes(p.phase))return null;
   const o={phase:p.phase,n:int(p.n||0,0,99),round:int(p.round||0,0,200),rev:int(p.rev||0,0,1e6),players:{},vote:null,news:null,win:WIN[p.win]?p.win:null};
   for(const k of Object.keys(p.players||{}).slice(0,MAX)){const q=p.players[k];if(okPid(k)&&q)o.players[k]={n:name(q.n)||'?',a:q.a===true,r:okRole(q.r)?q.r:null,cap:q.cap===true,nv:q.nv===true,g:int(q.g||0,0,2),w:q.w===true,aw:q.aw===true,mu:q.mu===true,rb:q.rb===true}}
-  if(p.vote)o.vote={id:int(p.vote.id,0,999),open:p.vote.open===true};
+  if(p.vote)o.vote={id:int(p.vote.id,0,999),open:p.vote.open===true,cap:p.vote.cap===true};
+  o.sub=['wahl','reden','stimme'].includes(p.sub)?p.sub:'';
   if(p.news)o.news={w:p.news.w==='abend'?'abend':'morgen',d:str(p.news.d,300).split(',').filter(x=>o.players[x]),s:['depp','prinz'].includes(p.news.s)?p.news.s:'',c:o.players[p.news.c]?p.news.c:'',b:p.news.b===true};
   o.co=str(p.co,60).split(',').filter(x=>o.players[x]);
   return o;
 }
 const cleanPriv=p=>p&&okPid(p.pid)&&okRole(p.r)?{pid:p.pid,r:p.r,love:str(p.love,80),pack:str(p.pack,200),sib:str(p.sib,60),w:p.w===true,cu:p.cu===true,ch:p.ch===true}:null;
-function startStudent(code){
+function startStudent(code,back){
+  if(back&&online()){AU={uid:'',rt:back,t:'',exp:0};LS.set('auth',AU);LS.del('join')}
   ST={code,pub:null,priv:null,prev:-1,joined:LS.get('join',null),net:'',err:'',my:null,busy:false,gone:false,flip:false,sig:''};
   if(!ST.joined||ST.joined.code!==code)ST.joined=null;
   $('#stu').hidden=false;$('#host').hidden=true;sRender();
   if(!online()){ST.err='Das Spiel ist noch nicht eingerichtet. Frag deine Lehrkraft.';sRender();return}
+  if(!ST.joined&&AU)(async()=>{try{await token();const x=await db('GET','rooms/'+code+'/join/'+AU.uid),n=name(x&&x.n);if(n){ST.joined={code,n};LS.set('join',ST.joined);ST.sig='';sRender();if(back)toast('Willkommen zurück, '+n+'!')}else if(back)toast('Dieser QR-Code gilt nicht mehr. Lass dir einen neuen zeigen.')}catch(e){}})();
   stream('rooms/'+code+'/pub',v=>{const p=cleanPub(v);ST.gone=!p;
     if(p&&ST.pub&&ST.pub.phase!==p.phase){ST.flip=false;haptic(p.phase==='tag'?40:12)}
     if(p&&p.phase==='lobby'){ST.priv=null;ST.prev=-1}
-    if(p&&p.vote&&(!ST.pub||!ST.pub.vote||ST.pub.vote.id!==p.vote.id))ST.my=null;
+    if(p&&p.vote&&(!ST.pub||!ST.pub.vote||ST.pub.vote.id!==p.vote.id)){ST.my=null;if(p.vote.open){haptic([80,60,80]);if(!ST.pub)myVote(p.vote.id)}}
     ST.pub=p;if(p&&p.phase!=='lobby'&&p.rev!==ST.prev)getPriv(p.rev);sRender()},ok=>{ST.net=ok?'ok':'bad';sNet()});
 }
+/* Nach dem Wiederkommen die schon abgegebene Stimme anzeigen */
+async function myVote(id){try{await token();const v=await db('GET','rooms/'+ST.code+'/votes/'+AU.uid);if(v&&v.id===id&&!ST.my&&(v.v==='-'||okPid(v.v))){ST.my=v.v;sRender()}}catch(e){}}
 async function getPriv(rev,t=0){try{await token();const x=cleanPriv(await db('GET','rooms/'+ST.code+'/priv/'+AU.uid));ST.priv=x;ST.prev=rev;ST.known=true;sRender()}catch(e){if(t<4)setTimeout(()=>getPriv(rev,t+1),1500)}}
 function sNet(){const n=$('.net');if(n){n.className='net '+ST.net;n.lastChild.textContent=ST.net==='ok'?'Verbunden':'Verbinde …'}}
 const NETH=()=>`<div class="net ${ST.net}"><i></i><span>${ST.net==='ok'?'Verbunden':'Verbinde …'}</span></div>`;
@@ -775,17 +812,19 @@ function sHtml(){
     return scene('nacht',`Hallo ${j.n}!`,'Du bist dabei.')+`<p class="big">${p.n} ${p.n===1?'Person wartet':'Personen warten'}</p><p class="c mu">Gleich bekommst du deine Karte. Lass diese Seite offen.</p><p class="c"><button class="ib" id="sN">Namen ändern</button></p>`+NETH();
   }
   const me=ST.priv&&p.players[ST.priv.pid];
-  if(!ST.priv||!me)return scene('nacht','Das Spiel läuft schon','')+`<p class="c">${ST.known?'In der nächsten Runde kannst du mitspielen. Lass die Seite offen.':'Deine Karte wird geladen …'}</p>`+NETH();
+  if(!ST.priv||!me)return scene('nacht','Das Spiel läuft schon','')+`<p class="c">${ST.known?'Du spielst in dieser Runde nicht mit oder bist auf einem anderen Handy angemeldet. Hast du deine Seite verloren? Lass dir von der Spielleitung deinen QR-Code zeigen.':'Deine Karte wird geladen …'}</p>`+NETH();
   if(p.phase==='ende'){const w=WIN[p.win]||WIN.niemand;return scene(w[0],w[1],p.co.length?'Außerdem gewinnt: '+p.co.map(i=>p.players[i].n).join(', '):w[2])+`<div class="card">${Object.values(p.players).sort((a,b)=>b.a-a.a).map(x=>`<div class="li ${x.a?'':'dead'}">${im(x.r||'rueckseite')}<div class="t"><b>${esc(x.n)}</b><span>${x.r?rn(x.r)+(x.w?' · wurde Werwolf':''):''}</span></div>${x.a?'<span class="bdg g">überlebt</span>':''}</div>`).join('')}</div>`+NETH()}
   if(!me.a)return`<div class="callr">${im('tod','Grabstein')}<h2>Du bist ausgeschieden</h2></div><p class="c mu">Verrate nichts, auch nicht mit Blicken. Du warst: ${ROLES[ST.priv.r].n}.</p>${ST.priv.r==='geist'?'<p class="c">Als Geist darfst du jeden Tag einen Buchstaben zeigen. Keine Namen, kein Wort.</p>':''}`+liveList(p)+NETH();
   if(p.phase==='karten')return'<p class="big">Deine Karte</p>'+myCard(p)+NETH();
   if(p.phase==='nacht')return`<p class="big" style="margin-top:12vh">Es ist Nacht</p><img class="px" src="img/nacht.png" alt="" style="max-width:380px;border-radius:14px;margin-top:12px"><p class="c" style="font-size:18px;margin-top:18px">Schließ die Augen und leg das Handy mit dem Bildschirm nach unten.</p>`+NETH();
   if(p.vote&&p.vote.open){
     if(me.nv)return scene('tag','Abstimmung','')+'<p class="c">Du darfst heute nicht abstimmen.</p>'+liveList(p)+NETH();
-    return scene('tag','Abstimmung','Wen soll das Dorf verurteilen?')+dayInfo(p)+`<div class="pks">${(ST.priv.r==='pazifistin'?[]:Object.entries(p.players)).filter(([k,x])=>x.a&&!x.aw&&k!==ST.priv.pid).map(([k,x])=>`<button class="pk${ST.my===k?' on':''}" data-v="${k}">${esc(x.n)}</button>`).join('')}${ST.priv.r==='heisssporn'?'':`<button class="pk${ST.my==='-'?' on':''}" data-v="-">Enthaltung</button>`}</div>${ST.priv.r==='heisssporn'?'<p class="c mu">Als Heißsporn musst du jemanden wählen.</p>':ST.priv.r==='pazifistin'?'<p class="c mu">Als Pazifistin musst du dich enthalten.</p>':''}<p class="c mu">${ST.my?'Deine Stimme ist gespeichert. Du kannst sie noch ändern.':'Tippe einen Namen an.'}</p>`+NETH()}
+    const cp=p.vote.cap;return scene('tag',cp?'Wahl des Hauptmanns':'Abstimmung',cp?'Wer soll Hauptmann werden?':'Wen soll das Dorf verurteilen?')+(cp?'':dayInfo(p))+`<p class="c" style="font-size:17px;font-weight:700;margin-top:4px">${ST.my?'✓ Deine Stimme ist gespeichert':'Tippe einen Namen an'}</p><div class="pks">${Object.entries(p.players).filter(([k,x])=>x.a&&!x.aw&&k!==ST.priv.pid).map(([k,x])=>`<button class="pk${ST.my===k?' on':''}" data-v="${k}">${esc(x.n)}</button>`).join('')}<button class="pk${ST.my==='-'?' on':''}" data-v="-">Enthaltung</button></div><p class="c mu">${ST.my?'Du kannst sie ändern, bis die Abstimmung beendet ist.':'Niemand außer der Spielleitung sieht deine Stimme.'}</p>`+NETH()}
   const nw=p.news;let t='Das Dorf ist wach',s='Findet die Werwölfe!';
   if(nw){const d=nw.d.map(i=>p.players[i].n);if(d.length){t=und(d)+(d.length>1?' sind tot':' ist tot');s=nw.w==='abend'?'Das Dorf hat entschieden.':'Das ist in der Nacht passiert.'}else if(nw.c){t=p.players[nw.c].n+' ist verurteilt';s='Einen Moment noch …'}else{t=nw.s==='prinz'?'Es ist der Prinz!':nw.s?'Es war der Dorfdepp!':nw.w==='abend'?'Niemand wurde verurteilt':'Niemand ist gestorben';s=''}}
-  else if(p.vote)t='Die Abstimmung ist beendet';
+  else if(p.vote){t='Die Abstimmung ist beendet';s='Die Spielleitung verkündet gleich das Ergebnis.'}
+  else if(p.sub==='wahl'){t='Hauptmann gesucht';s='Besprecht euch. Gleich wählt ihr hier.'}
+  else if(p.sub==='reden'){t='Besprecht euch';s='Wer ist ein Werwolf? Gleich stimmt ihr hier ab.'}
   return scene('tag',t,s)+dayInfo(p)+liveList(p)+'<h3>Deine Karte</h3>'+myCard(p)+NETH();
 }
 let fT=null;
@@ -801,14 +840,15 @@ $('#stu').addEventListener('click',async e=>{
   if(e.target.closest('#sN')){const o=ST.joined.n;ST.joined=null;sRender();$('#sn').value=o;return}
   if(e.target.closest('#sF')){const f=$('#sF');ST.flip=!ST.flip;clearTimeout(fT);if(ST.flip){fT=setTimeout(()=>{if(ST.flip){ST.flip=false;f.isConnected&&$('#sF').classList.remove('turned');setTimeout(sRender,500)}},12000);
       f.querySelector('.bk').innerHTML=front(ST.priv.r);requestAnimationFrame(()=>f.classList.add('turned'))}else f.classList.remove('turned');setTimeout(sRender,650);return}
-  const b=e.target.closest('[data-v]');if(b){const v=b.dataset.v,o=ST.my;ST.my=v;haptic(12);sRender();try{await db('PUT',`rooms/${ST.code}/votes/${AU.uid}`,{v,id:ST.pub.vote.id})}catch(x){ST.my=o;sRender();toast('Deine Stimme wurde nicht gespeichert. Tippe noch einmal.')}}
+  const b=e.target.closest('[data-v]');if(b){const v=b.dataset.v,o=ST.my;if(!ST.pub.vote.cap){if(ST.priv.r==='pazifistin'&&v!=='-')return toast('Deine Rolle erlaubt nur eine Enthaltung');if(ST.priv.r==='heisssporn'&&v==='-')return toast('Deine Rolle erlaubt keine Enthaltung')}ST.my=v;haptic(12);sRender();try{await db('PUT',`rooms/${ST.code}/votes/${AU.uid}`,{v,id:ST.pub.vote.id})}catch(x){ST.my=o;sRender();toast('Deine Stimme wurde nicht gespeichert. Tippe noch einmal.')}}
 });
 $('#stu').addEventListener('keydown',e=>{if(e.target.id==='sn'&&e.key==='Enter')join()});
 
 /* ---------- Start ---------- */
-const hash=location.hash.slice(1).toUpperCase();
+const hs=location.hash.slice(1),hd=hs.indexOf('.'),hash=(hd<0?hs:hs.slice(0,hd)).toUpperCase();let bk='';try{bk=hd<0?'':decodeURIComponent(hs.slice(hd+1))}catch(e){}if(!/^[\w\-:.=/+]{8,2000}$/.test(bk))bk='';
+if(bk)history.replaceState(null,'',location.pathname+'#'+hash); // Zugang nicht in der Adresszeile stehen lassen
 addEventListener('hashchange',()=>location.reload());
-if(okCode(hash))startStudent(hash);
+if(okCode(hash))startStudent(hash,bk);
 else{$('#host').hidden=false;go('Spiel');if(H.code)listen();wake();
   if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})).catch(()=>{});

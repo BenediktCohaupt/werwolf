@@ -1,6 +1,6 @@
 // Offline-Start: App-Dateien zuerst aus dem Netz, ohne Verbindung aus dem Cache.
 // Bei JEDER Änderung die Version hochzählen, sonst sehen Geräte die alte App.
-const APP='ww-app-v2';
+const APP='ww-app-v3';
 const IMG=['werwolf','dorfbewohner','seherin','hexe','jaeger','amor','dieb','maedchen','leibwaechter','alte','suendenbock','dorfdepp','floetenspieler','hauptmann','grosserwolf','urwolf','weisserwolf','wolfshund','wildeskind','gaukler','magd','reineseele','schwester','bruder','fuchs','baerenfuehrer','richter','ritter','greis','engel','rabe','auraseherin','lehrling','ermittler','priester','prinz','bursche','aussaetzige','maertyrerin','vettel','beschwoererin','unruhe','geist','altermann','heisssporn','pazifistin','lykanthropin','verfluchter','doppel','trunkenbold','guenstling','zaubermeisterin','wolfsjunges','gerber','kult','strolch','rueckseite','tod','nacht','tag','siegdorf','siegwolf'].map(n=>`img/${n}.png`);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(['./','index.html','spiel.js','qr.js','manifest.webmanifest','icon-192.png',...IMG])).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ww-app-')&&x!==APP).map(x=>caches.delete(x)))));self.clients.claim()});

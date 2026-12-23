@@ -324,15 +324,16 @@ const judge=G=>!G.nop&&!G.x.judge&&!G.x.two&&G.res&&G.res.when==='abend'&&alive(
 /* ---------- Tag ---------- */
 function mayVote(G,p){return p.a&&!p.nv&&G.x.away!==p.id&&(!G.onlyVote||G.onlyVote.includes(p.id))}
 const cands=G=>alive(G).filter(p=>p.id!==G.x.away);
-function openVote(G){G.voteN++;G.sub='stimme';G.vote={id:G.voteN,open:true,hand:{}}}
+function openVote(G,cap){G.voteN++;G.sub='stimme';G.vote={id:G.voteN,open:true,hand:{},...(cap?{cap:true}:{})}}
 function tally(G,V){
   const c={};let given=0,can=0;const ok=id=>{const p=P(G,id);return p&&p.a&&G.x.away!==id};
   G.players.forEach(p=>{if(!mayVote(G,p)||!p.uid)return;can++;const v=V[p.uid];if(!v||!G.vote||v.id!==G.vote.id)return;given++;
-    if(v.v!=='-'&&ok(v.v)&&p.r!=='pazifistin')c[v.v]=(c[v.v]||0)+(G.cap===p.id?2:1)});
+    if(v.v!=='-'&&ok(v.v)&&(G.vote.cap||p.r!=='pazifistin'))c[v.v]=(c[v.v]||0)+(G.cap===p.id?2:1)});
   if(G.vote)for(const k in G.vote.hand)if(G.vote.hand[k]>0)c[k]=(c[k]||0)+G.vote.hand[k];
-  if(G.x.rabe&&ok(G.x.rabe))c[G.x.rabe]=(c[G.x.rabe]||0)+2;
+  if(G.x.rabe&&ok(G.x.rabe)&&!(G.vote&&G.vote.cap))c[G.x.rabe]=(c[G.x.rabe]||0)+2;
+  const miss=G.vote?G.players.filter(p=>p.uid&&mayVote(G,p)&&!(V[p.uid]&&V[p.uid].id===G.vote.id)).map(p=>p.id):[];
   const top=Math.max(0,...Object.values(c)),lead=Object.keys(c).filter(k=>c[k]===top&&top>0);
-  return{c,given,can,lead};
+  return{c,given,can,lead,miss};
 }
 function condemn(G,id,tie){
   const D=[],S=[],x=G.x;G.pend=[];G.vote=null;G.onlyVote=null;x.rabe=null;x.cond=null;let note='';
