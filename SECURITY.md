@@ -15,6 +15,9 @@ Bei 429/503 wartet die App (Retry-After, sonst 0,8/1,6/3,2 s), höchstens 3 Wied
 - Nur wer den Raum geöffnet hat, kann ihn verändern. Räume lassen sich nicht auflisten.
 - Räume, die älter als 24 Stunden sind, darf jeder Angemeldete löschen.
 
+## Wiedereinstieg über den Namen
+In der Datenbank bleibt `pub/phase` immer `lobby`, damit sich Handys auch im laufenden Spiel melden dürfen; die echte Phase steht in `pub/ph`. Eine Meldung allein zeigt keine Rolle: Erst wenn die Spielleitung „Zulassen“ tippt, wandert die Karte auf das neue Handy.
+
 ## QR-Code zum Wiedereinsteigen
 Er enthält den anonymen Zugang zu genau einer Karte. Wer ihn scannt, sieht diese Rolle. Deshalb nur der jeweiligen Person zeigen. Die App entfernt den Zugang nach dem Öffnen aus der Adresszeile. Die Codes liegen nur im Arbeitsspeicher der Spielleitung.
 

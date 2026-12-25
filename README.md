@@ -9,7 +9,8 @@ Spielleitung und Schülerkarten für Werwolf-Runden in der Klasse.
 - **QR-Code:** Schüler scannen, geben einen Vornamen ein und sehen nur ihre eigene Karte
 - **Spiel:** führt durch Nacht und Tag, mit Text zum Vorlesen, Auswahl der Personen und Animationen. „Zurück“ macht jeden Schritt rückgängig
 - **Abstimmung auf den Handys:** Die Spielleitung gibt sie frei und beendet sie, sieht wer noch fehlt und bestätigt das Ergebnis. Auch der Hauptmann wird so gewählt, seine Stimme zählt doppelt
-- **Seite verloren?** Den normalen QR-Code auf demselben Handy noch einmal scannen. Klappt das nicht: Tab Spieler → Name → QR-Code zum Wiedereinsteigen
+- **Seite verloren?** Normalen QR-Code scannen. Wird das Handy nicht erkannt, den eigenen Namen antippen; die Spielleitung lässt zu. Alternativ: Tab Spieler → Name → QR-Code zum Wiedereinsteigen
+- **Rollen neu mischen:** ein Tipp vor der ersten Nacht verteilt alle Rollen neu
 - **Spieler ohne Handy** lassen sich eintragen; ihre Karte zeigt die Spielleitung vor
 - Ohne Datenbank läuft alles auf einem Gerät
 
