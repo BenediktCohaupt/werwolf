@@ -6,7 +6,7 @@
 | Firebase Realtime Database (Belgien) | Raum, Karten, Stimmen | 12 Anfragen pro Sekunde |
 | identitytoolkit / securetoken (Google) | anonyme Anmeldung | 3 Anfragen in 10 Sekunden |
 
-Die Schrift Rubik liegt im Repo, es gibt keine Aufrufe bei Google Fonts. Jede Anfrage bricht nach 8 Sekunden ohne Antwort ab und wird neu versucht.
+Es werden keine Schriften nachgeladen (Systemschrift). Jede Anfrage bricht nach 8 Sekunden ohne Antwort ab und wird neu versucht.
 
 Bei 429/503 wartet die App (Retry-After, sonst 0,8/1,6/3,2 s), höchstens 3 Wiederholungen.
 

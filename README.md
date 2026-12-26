@@ -97,7 +97,6 @@ Projekt `werwolf-e5ff0`: Realtime Database mit den Regeln aus `database.rules.js
 ## Dateien
 - `index.html` – Oberfläche, `spiel.js` – Spiellogik, `qr.js` – QR-Code (qrcode-generator, MIT)
 - `database.rules.json` – Zugriffsregeln der Datenbank
-- `rubik-latin.woff2` – Schrift Rubik (SIL Open Font License)
 - `img/` – Pixelbilder, erstellt mit PixelLab
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` – Installation und Offline-Start. Version in `sw.js` bei jeder Änderung hochzählen
 
