@@ -7,9 +7,10 @@ Spielleitung und Schülerkarten für Werwolf-Runden in der Klasse.
 ## Funktionen
 - **Karten:** 56 Charaktere ein- und ausschalten, Werwölfe werden nach Spielerzahl automatisch verteilt
 - **QR-Code:** Schüler scannen, geben einen Vornamen ein und sehen nur ihre eigene Karte
-- **Spiel:** führt durch Nacht und Tag, mit Text zum Vorlesen, Auswahl der Personen und Animationen. „Zurück“ macht jeden Schritt rückgängig
+- **Spiel:** führt durch Nacht und Tag, mit Text zum Vorlesen, Auswahl der Personen und Animationen. „Zurück“ macht jeden Schritt rückgängig, auch nach dem Neuladen
 - **Abstimmung auf den Handys:** Die Spielleitung gibt sie frei und beendet sie, sieht wer noch fehlt und bestätigt das Ergebnis. Auch der Hauptmann wird so gewählt, seine Stimme zählt doppelt
 - **Seite verloren?** Normalen QR-Code scannen. Wird das Handy nicht erkannt, den eigenen Namen antippen; die Spielleitung lässt zu. Alternativ: Tab Spieler → Name → QR-Code zum Wiedereinsteigen
+- **Verbindung gestört?** Ein roter Hinweis erscheint in jedem Tab, die App sendet von selbst weiter
 - **Rollen neu mischen:** ein Tipp vor der ersten Nacht verteilt alle Rollen neu
 - **Spieler ohne Handy** lassen sich eintragen; ihre Karte zeigt die Spielleitung vor
 - Ohne Datenbank läuft alles auf einem Gerät
@@ -96,6 +97,7 @@ Projekt `werwolf-e5ff0`: Realtime Database mit den Regeln aus `database.rules.js
 ## Dateien
 - `index.html` – Oberfläche, `spiel.js` – Spiellogik, `qr.js` – QR-Code (qrcode-generator, MIT)
 - `database.rules.json` – Zugriffsregeln der Datenbank
+- `rubik-latin.woff2` – Schrift Rubik (SIL Open Font License)
 - `img/` – Pixelbilder, erstellt mit PixelLab
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` – Installation und Offline-Start. Version in `sw.js` bei jeder Änderung hochzählen
 
