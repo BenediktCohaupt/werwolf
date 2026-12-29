@@ -28,7 +28,10 @@ Der Firebase-Schlüssel in `index.html` ist öffentlich vorgesehen und kein Pass
 ## Daten
 Name, Rolle und Stimmen bleiben, bis die Spielleitung „Raum und Namen löschen“ hält. Beim Öffnen eines neuen Raums wird der vorherige gelöscht. Einen vergessenen Raum löscht die App der Spielleitung beim ersten Öffnen nach 24 Stunden. Schüler bitte nur Vor- oder Spitznamen eingeben lassen.
 
+Die anonyme Anmeldung verarbeitet Google in den USA, die Spieldaten liegen in Belgien. Beides steht in der App unter „Datenschutz“. Ist der Speicher im Browser voll oder gesperrt, meldet die App das.
+
 ## Prüfliste vor jedem Push
 - `git grep -nE "(ghp_|github_pat_|pixl_|sk-|AKIA)"` findet nichts (außer dieser Zeile)
 - Neuer Dienst: in `RL` **und** in der CSP eintragen
+- Neuer Dienst oder neue Daten: Text in `DSE` (Datenschutz) anpassen
 - Neues gespeichertes Feld: in `cleanG`, `cleanH`, `cleanPub` oder `cleanPriv` aufnehmen

@@ -1,0 +1,26 @@
+# Arbeitsprotokoll Werwolf-App
+
+## Projektauftrag
+Eine Web-App, mit der eine Lehrkraft Werwolf in der Klasse leitet. Sie sagt der Spielleitung jeden Schritt vor, die Schüler sehen auf dem eigenen Handy ihre Karte und stimmen dort ab.
+
+## Messlatte
+- Schüler sind in wenigen Sekunden per QR-Code dabei, ohne Konto und ohne Installation.
+- Niemand sieht fremde Rollen oder stimmt für andere ab.
+- Ein ganzes Spiel mit 28 Spielern läuft ohne Hänger, auch bei schlechtem WLAN.
+- Die Spielleitung weiß immer, was als Nächstes zu tun und vorzulesen ist, und kann jeden Schritt zurücknehmen.
+- Auf keinen Fall: Namen bleiben unbemerkt gespeichert, ein Spiel geht verloren.
+
+## Getan
+- 22.–25.12.2026: Grundspiel, 56 Charaktere, Abstimmung am Handy, Wiedereinstieg, Rollen neu mischen
+- 26.12.2026: Zeitlimit und Hinweis bei gestörter Verbindung, automatisches Löschen vergessener Räume, „Design 2“
+- 29.12.2026: Gesten folgen dem Finger, Bewegungsregeln, Impressum und Datenschutz, Hinweis bei vollem Speicher, Scrollposition je Tab
+
+## Entscheidungen
+- Meldungen erscheinen oben statt über der Leiste, weil sie dort im Spiel Knöpfe verdecken würden.
+- Rechtsstufe B („für andere“): Impressum mit Name und Anschrift, Datenschutzerklärung. Technischer Check, keine Rechtsberatung.
+- Vor dem Mitspielen verbindet sich das Schülerhandy mit Firebase, weil der gescannte QR-Code genau dafür da ist. Die Seite der Spielleitung lädt beim Öffnen nichts Fremdes.
+- Tempo nicht weiter optimiert: Alle Richtwerte sind erreicht (erstes Bild 0,8 s auf gebremstem Handy).
+
+## Offen
+- Echtes iPhone und Safari-Engine testen
+- Unsicher: Rechtsgrundlage und Verantwortlicher beim Einsatz im Unterricht, mit der Schule klären

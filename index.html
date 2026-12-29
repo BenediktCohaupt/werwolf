@@ -21,7 +21,7 @@
    Ebenen trennen sich über Helligkeit statt Rahmen: s1 Karten und Gruppen, s2 Knöpfe und Felder, s3 gedrückt. */
 :root{--bg:#0b0b0e;--ink:#f5f5f7;--mute:#a1a1aa;--line:#ffffff14;--s1:#17171c;--s2:#222228;--s3:#2e2e36;--glass:#1d1d23c7;
   --r1:10px;--r2:14px;--r3:20px;--r4:28px;--acc:#f5a742;--tint:#f5a74224;--onacc:#1a1000;--red:#ff6b6f;--ok:#46c37b;color-scheme:dark;
-  --tbh:calc(64px + max(12px,env(safe-area-inset-bottom)))} /* Platz der schwebenden Leiste */
+  --ez:cubic-bezier(.2,.8,.2,1);--tbh:calc(64px + max(12px,env(safe-area-inset-bottom)))} /* Platz der schwebenden Leiste */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
 input{-webkit-user-select:text;user-select:text}
@@ -67,7 +67,7 @@ p{margin:6px 0;max-width:65ch}.mu{color:var(--mute)}.sm{font-size:13px}
 .ib:disabled{opacity:.5}
 .ib.on{background:var(--tint);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .xb{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--s2);display:inline-flex;align-items:center;justify-content:center;flex:none}.xb svg{width:18px;height:18px}
-.xb:active{background:var(--s3)}
+.xb:active{transform:scale(.94);background:var(--s3)}
 .hold{position:relative;overflow:hidden;color:var(--red)}.hold::before{content:"";position:absolute;inset:0;background:#ff6b6f3d;transform:scaleX(0);transform-origin:left;transition:transform .2s}
 .hold.ing::before{transform:scaleX(1);transition:transform 1s linear}
 .seg{display:flex;gap:2px;padding:3px;border-radius:var(--r2);background:var(--s2)}
@@ -76,11 +76,11 @@ p{margin:6px 0;max-width:65ch}.mu{color:var(--mute)}.sm{font-size:13px}
 .sw{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:16px;background:var(--s3);padding:0;transition:background .2s}
 .sw::before{content:"";position:absolute;inset:-6px}
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(20px)}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(20px)}.sw:active::after{width:31px}.sw.on:active::after{transform:translateX(15px)}
 
 /* ---------- Inhalt: läuft unter der schwebenden Leiste durch ---------- */
 main{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px max(12px,env(safe-area-inset-right)) calc(var(--tbh) + 24px) max(12px,env(safe-area-inset-left));background:var(--bg)}
+.view{position:absolute;inset:0;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:6px max(12px,env(safe-area-inset-right)) calc(var(--tbh) + 24px) max(12px,env(safe-area-inset-left));background:var(--bg)}
 .view>*{max-width:680px;margin-left:auto;margin-right:auto}.view>.ib{display:flex}
 /* Tab Spiel: Hauptknopf immer an derselben Stelle über der Leiste */
 #vSpiel{display:flex;flex-direction:column;padding-bottom:calc(var(--tbh) + 12px)}#vSpiel>.say+.pks{margin-top:0}#vSpiel>*{width:100%;flex:none}
@@ -90,6 +90,7 @@ main{flex:1;position:relative;overflow:hidden}
 .empty{text-align:center;color:var(--mute);padding:36px 16px;font-size:14px}.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:500;font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 10px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+summary:active,button.li:active{opacity:.6}
 details.card{padding-top:2px;padding-bottom:2px}details.card[open]{padding-bottom:12px}
 
 /* ---------- Schwebende Tab-Leiste ---------- */
@@ -113,7 +114,7 @@ details.card{padding-top:2px;padding-bottom:2px}details.card[open]{padding-botto
 .rc .nm{font-size:12.5px;font-weight:600;text-align:center;margin-top:6px;line-height:1.2;min-height:30px}.rc .nm .mu{font-weight:400}.rc.off .nm{color:var(--mute)}
 .chk{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:50%;border:2px solid #fffc;background:#0b0b0e99;padding:0;display:flex;align-items:center;justify-content:center}
 .chk::before{content:"";position:absolute;inset:-9px}
-.chk svg{width:18px;height:18px;opacity:0}.chk.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);animation:pop .3s}.chk.on svg{opacity:1}
+.chk svg{width:18px;height:18px;opacity:0}.chk.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);animation:pop .3s}.chk.on svg{opacity:1}.chk:active{transform:scale(.92)}
 @keyframes pop{50%{transform:scale(1.18)}}
 .step{display:flex;align-items:center;border-radius:var(--r2);background:var(--s2)}.step .ib{background:none;padding:0;font-size:20px;font-weight:400}.step .ib:active{background:var(--s3)}.step b{min-width:26px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
 .bdg{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:#2a2d36;color:#c6cad3;white-space:nowrap}
@@ -146,9 +147,10 @@ details.card{padding-top:2px;padding-bottom:2px}details.card[open]{padding-botto
 .vb:disabled{opacity:1;cursor:default}.vb{position:relative;overflow:hidden}.vb i{position:absolute;left:0;top:0;bottom:0;background:#f5a74226;transition:width .4s}.vb>*:not(i){position:relative}
 
 /* ---------- Detailkarte ---------- */
-.ov{position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);z-index:50;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
+.ov{position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);z-index:50;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .28s var(--ez);touch-action:pan-y;overflow:hidden}
 .ov.on{opacity:1}
-.flip{width:min(78vw,340px,calc((var(--app-h,100dvh) - 200px)*.75));aspect-ratio:3/4;perspective:1200px;border:0;background:none;padding:0;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.flip{width:min(78vw,340px,calc((var(--app-h,100dvh) - 200px)*.75));aspect-ratio:3/4;perspective:1200px;border:0;background:none;padding:0;display:block;transition:transform .4s var(--ez);touch-action:pan-y}
+.trk{position:relative;will-change:transform}.flip.nb{position:absolute;top:0;opacity:.45;transition:opacity .2s}.flip.nb.l{right:calc(100% + 14px)}.flip.nb.r{left:calc(100% + 14px)}.ov:not(.on) .nb,.ov.flat .nb{opacity:0}
 .flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .flip.turned .in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:var(--r3);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--s1)}
@@ -163,12 +165,14 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;fon
 
 /* ---------- Schwebendes Blatt ---------- */
 .sh{position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);z-index:55;background:#05060acc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
-.pn{width:100%;max-width:520px;max-height:100%;background:var(--s1);border-radius:var(--r4);display:flex;flex-direction:column;animation:up .25s}
+.pn{width:100%;max-width:520px;max-height:100%;background:var(--s1);border-radius:var(--r4);display:flex;flex-direction:column;animation:up .28s var(--ez);touch-action:pan-y}
+.sh{transition:opacity .2s var(--ez)}.sh.off{opacity:0;pointer-events:none}.sh.off .pn{transition:transform .2s var(--ez);transform:translateY(60px)}
+.grab{height:18px;margin:0 60px -10px;display:flex;align-items:center;justify-content:center;touch-action:none}.grab::before{content:"";width:36px;height:5px;border-radius:3px;background:#ffffff2e}.pn header{touch-action:none}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .pn header{display:flex;align-items:center;gap:10px;padding:14px 14px 4px 20px}.pn header h2{flex:1}.pn .ct{overflow:auto;padding:0 20px 20px}
 
 /* Meldungen oben: dort liegt kein Knopf darunter, den man gerade braucht */
-.toast{position:fixed;left:12px;right:12px;width:fit-content;max-width:min(480px,calc(100vw - 24px));margin:0 auto;top:calc(8px + env(safe-area-inset-top));transform:translateY(-20px);background:#f4f5f7;color:#111;border-radius:var(--r2);padding:11px 16px;font-size:14px;font-weight:500;opacity:0;transition:.3s;z-index:90;text-align:center;pointer-events:none;box-shadow:0 8px 24px #0008}
+.toast{position:fixed;left:12px;right:12px;width:fit-content;max-width:min(480px,calc(100vw - 24px));margin:0 auto;top:calc(8px + env(safe-area-inset-top));transform:translateY(-20px);background:#f4f5f7;color:#111;border-radius:var(--r2);padding:11px 16px;font-size:14px;font-weight:500;opacity:0;transition:opacity .22s var(--ez),transform .22s var(--ez);z-index:90;text-align:center;pointer-events:none;box-shadow:0 8px 24px #0008}
 .toast.on{opacity:1;transform:none}.toast.on .ta{pointer-events:auto}
 .toast .ta{margin:-11px 0 -11px 10px;background:none;border:0;color:#8a5200;font-weight:700;min-height:44px;padding:0 4px}
 .mixed .bdg{animation:mixin .35s ease-out}@keyframes mixin{from{transform:rotateX(90deg);opacity:0}}
@@ -201,6 +205,8 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;fon
 .c{text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--s1);border-radius:var(--r1);padding:6px 11px;font-size:14px;font-weight:500;white-space:nowrap}.chip.x{text-decoration:line-through;color:#aab1bd}
 .net{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;justify-content:center;margin-top:14px}.net i,.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block;flex:none}
+.lnk{min-height:44px;padding:0 12px;border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.txt{font-size:14px;color:#d4d4da;overflow-wrap:anywhere}.txt,.txt *{-webkit-user-select:text;user-select:text}.txt b{color:var(--ink)}.txt p{margin:0 0 12px}
 .net.ok i,.dot.ok{background:var(--ok)}.net.bad i,.dot.bad{background:var(--red)}
 .qr{background:#fff;border-radius:var(--r3);padding:16px;width:min(74vw,300px);margin:6px auto}.qr svg{display:block;width:100%;height:auto}
 .code{font-size:30px;font-weight:700;letter-spacing:6px;text-align:center;margin:8px auto 0}
@@ -212,6 +218,7 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;fon
   #ask .gr{flex:1}#ask .ib{flex:none}#ask,#netb{width:calc(100% - 24px);max-width:680px;margin-left:auto;margin-right:auto}
   .lib{grid-template-columns:repeat(5,minmax(0,1fr))}#vKarten>*,#vSpieler>*{max-width:900px}.view .pks{grid-template-columns:repeat(3,minmax(0,1fr))}.scene>img{height:230px}
 }
+@media (prefers-reduced-transparency:reduce){.tabbar{background:#1d1d23;backdrop-filter:none;-webkit-backdrop-filter:none}.ov,.sh{background:#05060af2;backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 /* Verschachtelte Ecken: innen = außen − Rahmen − Abstand, nie unter außen/2 */
 .card .ib,.card .step{border-radius:10px} /* Karte 20, Abstand 14 → 6 → Minimum 10 */
@@ -250,8 +257,8 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0;fon
 
 <div id="stu" hidden></div>
 
-<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Karte"><button class="xb" id="ovX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><button class="flip" id="ovF"></button><div class="pill" id="ovP"></div></div>
-<div class="sh" id="sh" hidden><div class="pn" role="dialog" aria-modal="true"><header><h2 id="shT"></h2><button class="xb" id="shX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div class="ct" id="shC"></div></div></div>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Karte"><button class="xb" id="ovX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="trk" id="ovK"><button class="flip" id="ovF"></button></div><div class="pill" id="ovP"></div></div>
+<div class="sh" id="sh" hidden><div class="pn" role="dialog" aria-modal="true"><div class="grab" id="shG" aria-hidden="true"></div><header><h2 id="shT"></h2><button class="xb" id="shX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div class="ct" id="shC"></div></div></div>
 <button id="qrBig" hidden aria-label="Großen QR-Code schließen"></button>
 <div id="fx"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -280,7 +287,7 @@ async function req(u,o){const h=new URL(u).hostname;
 /* ---------- Helfer ---------- */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(PFX+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+'.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(PFX+'.'+k)}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(PFX+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+'.'+k,JSON.stringify(v))}catch(e){if(!LS.w){LS.w=1;setTimeout(()=>toast('Der Speicher im Browser ist voll oder gesperrt. Nach dem Schließen wäre das Spiel weg.'),50)}}},del(k){try{localStorage.removeItem(PFX+'.'+k)}catch(e){}}};
 const str=(v,m)=>typeof v==='string'?v.slice(0,m):'';
 const int=(v,a,b)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
 const okRole=r=>Object.prototype.hasOwnProperty.call(ROLES,r);
@@ -734,6 +741,20 @@ function plSheet(id){
     if(a.dataset.a==='back'){closeSheet();backQr(id)}
     if(a.dataset.a==='toggle'){closeSheet();commit(()=>{p.a=!p.a;if(!p.a&&g.cap===id)g.cap=null});toast(`${p.n} ${P(G(),id).a?'lebt wieder':'ist als tot markiert'}`,'Rückgängig',undo)}});
 }
+/* ---------- Rechtliches: Anbieter hier eintragen, sonst nicht veröffentlichen ---------- */
+const ANB={n:'',s:'',o:'',m:''};
+const anb=()=>ANB.n&&ANB.s&&ANB.o?[ANB.n,ANB.s,ANB.o,ANB.m&&'E-Mail: '+ANB.m].filter(Boolean).map(esc).join('<br>'):'Die Angaben zum Anbieter fehlen noch.';
+const IMPR=()=>`<p>${anb()}</p><p>Privates, nicht kommerzielles Projekt ohne Verbindung zu den Verlagen der Werwolf-Spiele. Bilder erstellt mit PixelLab. QR-Code: qrcode-generator (MIT-Lizenz).</p>`;
+const DSE=()=>`<p><b>Verantwortlich</b><br>${anb()}</p>
+ <p><b>Kurz gesagt</b><br>Die App braucht nur einen Vor- oder Spitznamen. Es gibt keine Werbung, keine Nutzungsanalyse und keine Cookies.</p>
+ <p><b>Beim Mitspielen</b><br>Gespeichert werden Name, Rolle, Stimmen, eine zufällige Kennung und der Zeitpunkt, an dem der Raum geöffnet wurde. Zweck ist nur das Spiel. Die Spielleitung sieht alles, Mitspielende sehen Namen, wer noch lebt und aufgedeckte Rollen. Rechtsgrundlage ist das berechtigte Interesse, das gewünschte Spiel durchzuführen (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
+ <p><b>Dauer</b><br>Die Spielleitung löscht den Raum mit allen Namen nach dem Spiel. Vergisst sie es, löscht ihre App ihn beim ersten Öffnen nach 24 Stunden.</p>
+ <p><b>Google Firebase</b><br>Die Spieldaten liegen in Belgien. Die anonyme Anmeldung (zufällige Kennung ohne Namen, IP-Adresse, Angaben zum Browser) verarbeitet Google in den USA. Google LLC ist nach dem EU-US-Datenschutzrahmen zertifiziert. IP-Adressen der Anmeldung speichert Google einige Wochen, die der Datenbank einige Tage. Die Kennung bleibt, bis der Anbieter sie löscht. Mehr: firebase.google.com/support/privacy</p>
+ <p><b>GitHub Pages</b><br>Die Seite liegt bei GitHub. GitHub speichert bei jedem Besuch die IP-Adresse aus Sicherheitsgründen, auch in den USA (Art. 6 Abs. 1 Buchst. f DSGVO, sicherer Betrieb). Mehr: docs.github.com, „GitHub General Privacy Statement“</p>
+ <p><b>Auf deinem Gerät</b><br>Der Browser merkt sich Kennung, Raum und Name, damit du nach dem Schließen weiterspielen kannst, bei der Spielleitung auch den Spielstand. Das ist für das Spiel nötig (§ 25 Abs. 2 TDDDG). Du löschst es über die Website-Daten im Browser.</p>
+ <p><b>Deine Rechte</b><br>Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Übertragung deiner Daten verlangen und der Verarbeitung widersprechen. Am schnellsten geht es über die Spielleitung oder die Adresse oben. Beschweren kannst du dich bei der Landesbeauftragten für Datenschutz und Informationsfreiheit NRW, Kavalleriestraße 2–4, 40213 Düsseldorf, poststelle@ldi.nrw.de</p>
+ <p>Stand: 29. Dezember 2026</p>`;
+const legalSheet=()=>sheet('Rechtliches',`<div class="txt"><h3>Impressum</h3>${IMPR()}<h3>Datenschutz</h3>${DSE()}</div>`,null);
 /* ---------- Tab Optionen ---------- */
 function vOpt(){
   return`<h2 class="ttl">Optionen</h2><h3>Verbindung</h3><p class="card"><i class="dot ${online()?NET:''}"></i> ${!online()?'Nicht verbunden – die App läuft nur auf diesem Gerät.':H.code?`Raum ${H.code} · ${NET==='ok'?'live verbunden':'Verbindung gestört'}`:'Bereit – noch kein Raum offen.'}</p>
@@ -741,43 +762,90 @@ function vOpt(){
   <div class="row" style="margin-top:12px"><div class="gr"><b>Diskussionszeit</b></div><div class="step"><button class="ib" data-min="-1" aria-label="Kürzer">−</button><b style="min-width:58px;font-size:15px">${H.min} min</b><button class="ib" data-min="1" aria-label="Länger">+</button></div></div></div>
   ${G()&&G().phase!=='ende'?'<h3>Laufendes Spiel</h3><p><button class="ib hold" id="hEnd">Halten: Spiel abbrechen</button></p><p class="mu sm">Alle kehren in den Warteraum zurück.</p>':''}
   ${H.code?'<h3>Raum</h3><p><button class="ib hold" id="hRoom">Halten: Raum und Namen löschen</button></p><p class="mu sm">Löscht alle Namen, Rollen und Stimmen aus der Datenbank. Mach das am besten am Ende der Stunde. Vergisst du es, passiert es, sobald du die App nach 24 Stunden wieder öffnest.</p>':''}
-  <details class="card" style="margin-top:18px"><summary style="font-weight:600">Datenschutz &amp; Technik</summary><p class="sm mu">Gespeichert werden nur der eingegebene Name, die Rolle und die Stimmen, bis du den Raum löschst. Die Daten liegen bei Google Firebase in Belgien. Es gibt keine Werbung und keine Nutzungsanalyse.</p><p class="sm mu">Bilder erstellt mit PixelLab. QR-Code: qrcode-generator (MIT-Lizenz). Privates, nicht kommerzielles Projekt ohne Verbindung zu den Verlagen der Werwolf-Spiele.</p></details>`;
+  <h3>Rechtliches</h3><details class="card"><summary>Impressum</summary><div class="txt">${IMPR()}</div></details><details class="card"><summary>Datenschutz</summary><div class="txt">${DSE()}</div></details>`;
 }
 
 /* ---------- Darstellung und Navigation ---------- */
 const VW={Spiel:vSpiel,Karten:vKarten,Qr:vQr,Spieler:vSpieler,Opt:vOpt};
 function render(){
   if(ST)return;head();askBar();const inp=$('#mn'),v=inp&&inp.value,foc=inp&&document.activeElement===inp;
-  const el=$('#v'+TAB),sc=el.scrollTop;el.innerHTML=VW[TAB]();el.scrollTop=sc;
+  const el=$('#v'+TAB),sc=el.scrollTop,op=[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=VW[TAB]();el.querySelectorAll('details').forEach((d,i)=>{if(op[i])d.open=true});el.scrollTop=sc;
   if(v!=null&&$('#mn')){$('#mn').value=v;if(foc)$('#mn').focus()}
   if(el.querySelector('#hEnd'))holdBtn(el.querySelector('#hEnd'),'Zum Abbrechen gedrückt halten',()=>{commit(()=>{H.G=null;clearVotes(true)});go('Spiel');toast('Spiel abgebrochen','Rückgängig',undo)});
   if(el.querySelector('#hRoom'))holdBtn(el.querySelector('#hRoom'),'Zum Löschen gedrückt halten',()=>delRoom('Raum und alle Namen sind gelöscht'));
 }
 let gl=null;
-function go(t){TAB=t;$$('.view').forEach(v=>v.hidden=v.id!=='v'+t);$$('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();glide()}
+const SCR={};
+function go(t){if(!$('#v'+TAB).hidden)SCR[TAB]=$('#v'+TAB).scrollTop;TAB=t;$$('.view').forEach(v=>v.hidden=v.id!=='v'+t);$$('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();$('#v'+t).scrollTop=SCR[t]||0;glide()}
 function glide(){const on=$('.tb.on:not(.mid)'),i=$('.tbi');if(!on){i.style.opacity=0;return}const b=on.parentNode.getBoundingClientRect(),r=on.getBoundingClientRect(),l=r.left-b.left+2;i.classList.toggle('to-r',gl!=null&&l>gl);i.classList.toggle('to-l',gl!=null&&l<gl);i.style.opacity=1;i.style.setProperty('--l',l+'px');i.style.setProperty('--r',b.right-r.right+2+'px');gl=l}
 addEventListener('resize',glide);
-const topLayer=()=>!$('#qrBig').hidden?'qr':!$('#ov').hidden?'card':!$('#sh').hidden?'sheet':!ST&&TAB!=='Spiel'?'tab':null;
+const topLayer=()=>!$('#qrBig').hidden?'qr':$('#ov').classList.contains('on')?'card':!$('#sh').hidden&&!$('#sh').classList.contains('off')?'sheet':!ST&&TAB!=='Spiel'?'tab':null;
 function goBack(){const t=topLayer();if(t==='qr')$('#qrBig').hidden=true;else if(t==='card')closeCard();else if(t==='sheet')closeSheet();else if(t==='tab')go('Spiel')}
-addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
-{let sx=0,sy=0,ed=false;document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;ed=e.touches.length===1&&sx<22&&!!topLayer()},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')goBack();else if(topLayer()==='card'&&!oN&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();pageCard(e.key==='ArrowRight'?1:-1)}});
+
+/* ---------- Gesten: folgen dem Finger, nehmen Schwung mit, lassen sich jederzeit greifen ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Feder ab der sichtbaren Stelle und mit dem Tempo des Fingers (px/s); gibt eine Stopp-Funktion zurück */
+function spring(x,to,v,set,done){
+  if(calm()){set(to);done&&done();return()=>{}}
+  let id,t=performance.now();const K=260,C=2*Math.sqrt(K)*(Math.abs(v)>400?.86:1);
+  const f=n=>{let d=Math.min(.05,(n-t)/1000);t=n;for(;d>0;d-=.004){const h=Math.min(d,.004);v+=(-K*(x-to)-C*v)*h;x+=v*h}
+    if(Math.abs(x-to)<.5&&Math.abs(v)<20){set(to);done&&done();return}set(x);id=requestAnimationFrame(f)};
+  id=requestAnimationFrame(f);return()=>cancelAnimationFrame(id)}
+const thrown=(x,v)=>x+v/1000*.998/.002; // wohin der Schwung das Element tragen würde
+const rubber=(d,w)=>d*w*.55/(w+.55*Math.abs(d)); // je weiter über den Rand, desto zäher
+/* axis 'x' oder 'y'; start(e) → false = nicht zuständig; move(Weg); end(Weg,Tempo) */
+function drag(el,axis,start,move,end){
+  let p=null;
+  el.addEventListener('pointerdown',e=>{if(p||!e.isPrimary||e.button)return;const b=start(e);if(b===false)return;p={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,h:[]}});
+  el.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,m=axis==='x'?dx:dy,q=axis==='x'?dy:dx;
+    if(!p.on){if(Math.abs(m)<10&&Math.abs(q)<10)return;if(Math.abs(q)>Math.abs(m)){p=null;end(0,0,true);return}p.on=true;p.o=m;try{el.setPointerCapture(p.id)}catch(_){}}
+    p.h.push([e.timeStamp,m]);if(p.h.length>6)p.h.shift();move(m-p.o)});
+  const up=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;if(!q.on){end(0,0,true);return}
+    const a=q.h[0],z=q.h[q.h.length-1],dt=z[0]-a[0],v=e.type==='pointerup'&&dt>0&&e.timeStamp-z[0]<80?(z[1]-a[1])/dt*1000:0;
+    const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>removeEventListener('click',eat,true),60);
+    end(z[1]-q.o,v,false)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+/* Vom linken Rand: Tab-Ebene mit dem Finger wegschieben, darunter liegt das Spiel */
+{let v=null,stop=null;const set=x=>{if(v)v.style.transform=x?`translateX(${x}px)`:''};
+ const clean=()=>{if(!v)return;v.style.transform='';v.style.zIndex='';v.style.boxShadow='';if(TAB!=='Spiel')$('#vSpiel').hidden=true;v=null};
+ drag($('main'),'x',e=>{if(e.clientX>22||topLayer()!=='tab')return false;if(stop){stop();stop=null}clean();v=$('#v'+TAB);v.style.zIndex=2;v.style.boxShadow='-12px 0 30px #000a';const g=$('#vSpiel');g.hidden=false;if(!g.innerHTML)g.innerHTML=vSpiel()},
+  x=>set(x<0?rubber(x,200):x),(x,sp,no)=>{if(!v)return;if(no){clean();return}const w=innerWidth,ok=thrown(x,sp)>w*.5;stop=spring(Math.max(0,x),ok?w:0,sp,set,()=>{stop=null;clean();if(ok)go('Spiel')})})}
+/* Großes Bild und QR-Code: Wischen vom linken Rand schließt */
+{let sx=0,sy=0,ed=false;document.addEventListener('touchstart',e=>{const p=e.touches[0],t=topLayer();sx=p.clientX;sy=p.clientY;ed=e.touches.length===1&&sx<22&&!!t&&t!=='tab'},{passive:true});
  document.addEventListener('touchend',e=>{if(!ed)return;ed=false;const p=e.changedTouches[0];if(p.clientX-sx>80&&Math.abs(p.clientY-sy)<60)goBack()},{passive:true})}
 
-let shF=null;function sheet(t,h,f){$('#shT').textContent=t;$('#shC').innerHTML=h;shF=f;$('#sh').hidden=false}
-function closeSheet(){$('#sh').hidden=true;shF=null}
+let shF=null,shT=null;function sheet(t,h,f){clearTimeout(shT);const e=$('#sh');e.classList.remove('off');e.style.opacity='';$('.pn').style.transform='';$('#shT').textContent=t;$('#shC').innerHTML=h;$('#shC').scrollTop=0;shF=f;e.hidden=false}
+function closeSheet(){const e=$('#sh');if(e.hidden)return;shF=null;e.classList.add('off');clearTimeout(shT);shT=setTimeout(()=>{e.hidden=true;e.classList.remove('off');$('.pn').style.transform='';e.style.opacity=''},200)}
+/* Blatt am Griff nach unten ziehen */
+{let stop=null,y0=0,y=0;const pn=$('.pn'),set=v=>{y=v;pn.style.transform=v?`translateY(${v}px)`:'';$('#sh').style.opacity=v>0?Math.max(0,1-v/(pn.offsetHeight*1.6)):''};
+ drag(pn,'y',e=>{if(!e.target.closest('.grab,header')||e.target.closest('button'))return false;if(stop){stop();stop=null}pn.style.animation='none';y0=y},
+  d=>set(y0+d<0?-rubber(-(y0+d),120):y0+d),(d,v)=>{const h=pn.offsetHeight+20,ok=thrown(y,v)>h*.5;stop=spring(y,ok?h:0,v,set,()=>{stop=null;pn.style.animation='';if(ok){shF=null;$('#sh').hidden=true;$('#sh').style.opacity='';pn.style.transform='';y=0}})})}
 $('#shC').addEventListener('click',e=>shF&&shF(e));$('#shX').onclick=closeSheet;$('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 
 /* Karte groß: wächst aus der Liste; Tippen dreht um; Wischen blättert. Mit Name = verdeckt zum Vorzeigen */
 const back=r=>`<div class="info"><b class="h">${ROLES[r].n}</b><span class="u">${TEAM[ROLES[r].team]}</span><dl class="kv"><dt>Wach</dt><dd>${ROLES[r].when}</dd><dt>Kurz</dt><dd>${ROLES[r].k}</dd></dl><p>${ROLES[r].t}</p></div>`;
 const front=r=>`${im(r,ROLES[r].n)}<div class="nam"><b>${ROLES[r].n}</b><span>${ROLES[r].k}</span></div>`;
 let oR=null,oN='',oFrom=null;
-function drawCard(){const f=$('#ovF');f.classList.remove('turned');f.innerHTML=`<div class="in"><div class="face">${oN?im('rueckseite','Verdeckte Karte'):front(oR)}</div><div class="face bk">${oN?front(oR):back(oR)}</div></div>`;$('#ovP').textContent=oN?`${oN}: tippen zum Aufdecken`:'Tippen für Details, wischen zum Blättern'}
-function openCard(r,from,n){oR=r;oN=n||'';oFrom=from;drawCard();const o=$('#ov'),f=$('#ovF');o.hidden=false;
-  if(from){const a=from.getBoundingClientRect();f.style.transition='none';f.style.transform='none';const b=f.getBoundingClientRect();f.style.transform=`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`;f.getBoundingClientRect();f.style.transition=''}
+const nbr=d=>LIB[(LIB.indexOf(oR)+d+LIB.length)%LIB.length];
+function drawCard(){const f=$('#ovF');f.classList.remove('turned');f.innerHTML=`<div class="in"><div class="face">${oN?im('rueckseite','Verdeckte Karte'):front(oR)}</div><div class="face bk">${oN?front(oR):back(oR)}</div></div>`;$('#ovP').textContent=oN?`${oN}: tippen zum Aufdecken`:'Tippen für Details, wischen zum Blättern';
+  $$('#ovK .nb').forEach(e=>e.remove());if(!oN)[[-1,'l','Vorige'],[1,'r','Nächste']].forEach(([d,c,t])=>{const b=document.createElement('button');b.className='flip nb '+c;b.dataset.nb=d;b.setAttribute('aria-label',`${t} Karte: ${ROLES[nbr(d)].n}`);b.innerHTML=`<div class="in"><div class="face">${front(nbr(d))}</div></div>`;$('#ovK').append(b)})}
+const zoom=(f,a)=>{const b=f.getBoundingClientRect();return`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`};
+let cX=0,cStop=null,cT=null;const cSet=x=>{cX=x;$('#ovK').style.transform=x?`translateX(${x}px)`:''},cStep=()=>$('#ovF').offsetWidth+14;
+function openCard(r,from,n){clearTimeout(cT);if(cStop){cStop();cStop=null}cSet(0);oR=r;oN=n||'';oFrom=from;drawCard();const o=$('#ov'),f=$('#ovF');o.hidden=false;
+  f.style.transition='none';f.style.transform='none';if(from)f.style.transform=zoom(f,from.getBoundingClientRect());f.getBoundingClientRect();f.style.transition='';
   requestAnimationFrame(()=>{o.classList.add('on');f.style.transform='none'})}
-function closeCard(){const o=$('#ov'),f=$('#ovF');o.classList.remove('on');if(oFrom&&oFrom.isConnected){f.classList.remove('turned');const a=oFrom.getBoundingClientRect(),b=f.getBoundingClientRect();f.style.transform=`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width})`}setTimeout(()=>{if(!o.classList.contains('on')){o.hidden=true;f.style.transform='none';f.innerHTML=''}},330)}
-$('#ovF').onclick=()=>{$('#ovF').classList.toggle('turned')};$('#ovX').onclick=closeCard;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeCard()});
-{let sx=0;const o=$('#ov');o.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});o.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(oN||Math.abs(d)<60||sx<22)return;e.preventDefault();const i=LIB.indexOf(oR);oR=LIB[(i+(d<0?1:-1)+LIB.length)%LIB.length];oFrom=$(`[data-open="${oR}"]`);drawCard()})}
+function closeCard(){const o=$('#ov'),f=$('#ovF');if(cStop){cStop();cStop=null}cSet(0);o.classList.remove('on');const from=oFrom&&oFrom.isConnected&&oFrom.getBoundingClientRect();
+  if(from&&from.bottom>0&&from.top<innerHeight){f.classList.remove('turned');const m=getComputedStyle(f).transform;f.style.transition='none';f.style.transform='none';const z=zoom(f,from);f.style.transform=m;f.getBoundingClientRect();f.style.transition='';f.style.transform=z}
+  clearTimeout(cT);cT=setTimeout(()=>{o.hidden=true;f.style.transform='none';f.innerHTML='';$$('#ovK .nb').forEach(e=>e.remove())},300)}
+/* Nachbarkarte wird zur mittleren, ohne dass sich sichtbar etwas verschiebt */
+function shift(d){oR=nbr(d);oFrom=$(`[data-open="${oR}"]`);cSet(cX+d*cStep());drawCard()}
+function pageCard(d,v=0){if(cStop){cStop();cStop=null;settle()}cStop=spring(cX,-d*cStep(),v,cSet,()=>{cStop=null;if(d)shift(d);cSet(0)})}
+function settle(){const w=cStep();if(cX<-w/2)shift(1);else if(cX>w/2)shift(-1)}
+$('#ovF').onclick=()=>{$('#ovF').classList.toggle('turned')};$('#ovX').onclick=closeCard;
+$('#ov').addEventListener('click',e=>{const n=e.target.closest('.nb');if(n)return pageCard(+n.dataset.nb);if(e.target.id==='ov'||e.target.id==='ovK')closeCard()});
+{let x0=0;drag($('#ov'),'x',e=>{if(oN||e.clientX<22||e.target.closest('.xb'))return false;if(cStop){cStop();cStop=null;settle()}x0=cX},
+  d=>cSet(x0+d),(d,v)=>{const w=cStep(),z=thrown(cX,v*.35),n=z<-w/2?1:z>w/2?-1:0;if(!cX&&!n)return;pageCard(n,v)})}
 
 /* ---------- Aktionen ---------- */
 /* Alte Stimmen (und beim Rundenende auch alte Rollen) werden zusammen mit dem nächsten Stand gelöscht */
@@ -888,7 +956,7 @@ async function getPriv(rev,t=0){try{await token();const x=cleanPriv(await db('GE
   if(x&&ST.pub&&ST.pub.players[x.pid]&&!(ST.joined&&ST.joined.n===ST.pub.players[x.pid].n)){ST.joined={code:ST.code,n:ST.pub.players[x.pid].n};LS.set('join',ST.joined)}
   ST.priv=x;ST.prev=rev;ST.known=true;ST.sig='';sRender()}catch(e){if(t<4)setTimeout(()=>getPriv(rev,t+1),1500)}}
 function sNet(){const n=$('.net');if(n){n.className='net '+ST.net;n.lastChild.textContent=ST.net==='ok'?'Verbunden':'Verbinde …'}}
-const NETH=()=>`<div class="net ${ST.net}"><i></i><span>${ST.net==='ok'?'Verbunden':'Verbinde …'}</span></div>`;
+const NETH=()=>`<div class="net ${ST.net}"><i></i><span>${ST.net==='ok'?'Verbunden':'Verbinde …'}</span></div><p class="c" style="margin-top:2px"><button class="lnk" data-legal>Impressum &amp; Datenschutz</button></p>`;
 function myCard(p){const r=ST.priv.r;return`<button class="flip${ST.flip?' turned':''}" id="sF" style="width:min(70vw,290px,calc((var(--app-h,100dvh) - 330px)*.75));min-width:190px" aria-label="Eigene Karte auf- oder zudecken"><div class="in"><div class="face">${im('rueckseite','Verdeckte Karte')}</div><div class="face bk">${ST.flip?front(r):''}</div></div></button><p class="c mu sm" style="margin:10px auto 0">${ST.flip?ROLES[r].t:'Tippe auf die Karte, um deine Rolle zu sehen. Pass auf, dass niemand mitschaut.'}</p>${ST.flip&&ST.priv.w?'<p class="c" style="color:#ff9c9f"><b>Du bist jetzt ein Werwolf!</b> Wach nachts mit dem Rudel auf. Deine Kraft behältst du.</p>':''}${ST.flip&&ST.priv.pack?`<p class="c">${ST.priv.r==='guenstling'?'Die Werwölfe':'Dein Rudel'}: <b>${esc(ST.priv.pack)}</b></p>`:''}${ST.flip&&ST.priv.sib?`<p class="c">Du kennst: <b>${esc(ST.priv.sib)}</b></p>`:''}${ST.flip&&ST.priv.cu?'<p class="c mu">Der Kultführer hat dich aufgenommen.</p>':''}${ST.flip&&ST.priv.love?`<p class="c" style="color:#ff9fb0">Du bist verliebt in <b>${esc(ST.priv.love)}</b>.</p>`:''}${ST.flip&&ST.priv.ch?'<p class="c mu">Der Flötenspieler hat dich verzaubert.</p>':''}`}
 function dayInfo(p){const l=Object.values(p.players),t=[],me=ST.priv&&p.players[ST.priv.pid];
   if(p.news&&p.news.b)t.push('🐻 Der Bär brummt! Neben dem Bärenführer sitzt ein Werwolf.');
@@ -938,6 +1006,7 @@ async function join(){
   ST.busy=false;ST.sig='';sRender();
 }
 $('#stu').addEventListener('click',async e=>{
+  if(e.target.closest('[data-legal]'))return legalSheet();
   const me=e.target.closest('[data-me]');if(me)return ask(name(me.dataset.me));
   if(e.target.closest('#sF2')){ST.fresh=true;return sRender()}
   if(e.target.closest('#sA')){ST.asked='';ST.fresh=false;return sRender()}
