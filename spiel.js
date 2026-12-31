@@ -115,6 +115,27 @@ function newGame(players,on,ws,reveal){
     extra,step:-1,stage:0,nt:{},res:null,pend:[],sub:'',vote:null,voteN:0,onlyVote:null,win:null,
     players:players.map((p,i)=>({id:p.id,uid:p.uid||'',n:p.n,a:true,r:deck[i],r0:deck[i],love:false,ch:false,nv:false,g:gr?gr[i]:0,...(deck[i]==='reineseele'?{seen:true}:{})}))};
 }
+/* ---------- Nachzügler ---------- */
+/* Bis zum Ende des ersten Tages: Wer später käme, hätte zu viel verpasst und wäre durch das Zuschauen im Vorteil */
+const canAdd=G=>G.phase!=='ende'&&G.round<=1;
+/* Diese Rollen brauchen eine Vorbereitung beim Austeilen oder kommen zu mehreren */
+const NOADD=['dieb','gaukler','greis','trunkenbold','schwester','bruder'];
+/* Diese wirken nur, wenn ihr Aufruf in der ersten Nacht noch kommt */
+const ONCE=['amor','wolfshund','wildeskind','doppel','strolch','guenstling','richter','engel','geist'];
+function addRole(G,on,ws){
+  const n=G.players.length+1,m=mix(n,on,ws),seen=[...G.players.map(p=>p.r0),...G.extra,...(G.x.gkCards||[]),G.x.trunk],i=r=>ORDER.indexOf(r);
+  const ok=r=>!seen.includes(r)&&!NOADD.includes(r)&&(G.phase==='karten'||!ONCE.includes(r)||(G.phase==='nacht'&&(i(r)<0||i(r)>G.step)));
+  if(G.players.filter(p=>isW(p.r0)).length<m.W)return m.sw.find(ok)||'werwolf';
+  return m.use.find(ok)||'dorfbewohner';
+}
+function addPlayer(G,q,on,ws){
+  const r=addRole(G,on,ws),a=G.players.filter(p=>p.g===1).length,b=G.players.filter(p=>p.g===2).length;
+  const p={id:'p'+(1+Math.max(...G.players.map(p=>+p.id.slice(1)))),uid:q.uid||'',n:q.n,a:true,r,r0:r,love:false,ch:false,nv:false,g:a+b?(a>b?2:1):0};
+  if(r==='reineseele')p.seen=true;
+  /* Ist das Rudel schon wach gewesen, wird der neue Wolf beim nächsten Aufruf leise angetippt */
+  if(isW(r)&&G.phase!=='karten'&&(G.phase!=='nacht'||G.step>=ORDER.indexOf('werwolf')))p.nw=true;
+  G.players.push(p);return p;
+}
 /* ---------- Nacht ---------- */
 /* Kräfte, die verloren gehen, wenn das Dorf den Alten tötet */
 const VILLAGE=['gaukler','seherin','auraseherin','fuchs','ermittler','priester','leibwaechter','hexe','rabe','vettel','beschwoererin','unruhe'];
@@ -352,4 +373,4 @@ function condemn(G,id,tie){
   cleanPend(G);
 }
 const bock=G=>G.nop?null:alive(G).find(p=>p.r==='suendenbock')||null;
-if(typeof module!=='undefined')module.exports={ROLES,PRIO,ORDER,INFO,SETS,mix,suggest,newGame,startNight,nextStep,choice,act,stepKey,ghost,actors,victims,doPend,pendList,goOn,judge,winner,openVote,tally,condemn,alive,cands,P,withRole,wolf,look,mayVote,bock,wolfN,endGame,wolvesLead,setRnd:f=>rnd=f};
+if(typeof module!=='undefined')module.exports={canAdd,addPlayer,addRole,ROLES,PRIO,ORDER,INFO,SETS,mix,suggest,newGame,startNight,nextStep,choice,act,stepKey,ghost,actors,victims,doPend,pendList,goOn,judge,winner,openVote,tally,condemn,alive,cands,P,withRole,wolf,look,mayVote,bock,wolfN,endGame,wolvesLead,setRnd:f=>rnd=f};

@@ -15,6 +15,7 @@ Spielleitung und Schülerkarten für Werwolf-Runden in der Klasse.
 - **Verbindung gestört?** Ein roter Hinweis erscheint in jedem Tab, die App sendet von selbst weiter
 - **Rollen neu mischen:** ein Tipp vor der ersten Nacht verteilt alle Rollen neu
 - **Spieler ohne Handy** lassen sich eintragen; ihre Karte zeigt die Spielleitung vor
+- **Nachzügler:** Tab Spieler → „+ Spieler“, Name eingeben oder ein wartendes Handy antippen. Die App vergibt eine passende Rolle. Geht bis zum Ende des ersten Tages
 - Ohne Datenbank läuft alles auf einem Gerät
 
 ## Charaktere
