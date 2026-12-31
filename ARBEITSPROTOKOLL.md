@@ -14,8 +14,11 @@ Eine Web-App, mit der eine Lehrkraft Werwolf in der Klasse leitet. Sie sagt der 
 - 22.–25.12.2026: Grundspiel, 56 Charaktere, Abstimmung am Handy, Wiedereinstieg, Rollen neu mischen
 - 26.12.2026: Zeitlimit und Hinweis bei gestörter Verbindung, automatisches Löschen vergessener Räume, „Design 2“
 - 29.12.2026: Gesten folgen dem Finger, Bewegungsregeln, Impressum und Datenschutz, Hinweis bei vollem Speicher, Scrollposition je Tab
+- 31.12.2026 (nach Praxistest mit 8 Spielern): Einsteige-Frage kam nach „Zulassen“ immer wieder, behoben; Tab Spiel mit eigenem Scrollbereich; Nachzügler per Plus
 
 ## Entscheidungen
+- Nachzügler nur bis zum Ende des ersten Tages: Danach wäre der Vorteil durch Zuschauen zu groß. Auch ein Werwolf ist möglich, damit Neue nicht automatisch als unschuldig gelten.
+- Der Hauptknopf im Tab Spiel steht außerhalb des Scrollbereichs statt mit `position: sticky` darin.
 - Meldungen erscheinen oben statt über der Leiste, weil sie dort im Spiel Knöpfe verdecken würden.
 - Rechtsstufe B („für andere“): Impressum mit Name und Anschrift, Datenschutzerklärung. Technischer Check, keine Rechtsberatung.
 - Vor dem Mitspielen verbindet sich das Schülerhandy mit Firebase, weil der gescannte QR-Code genau dafür da ist. Die Seite der Spielleitung lädt beim Öffnen nichts Fremdes.
