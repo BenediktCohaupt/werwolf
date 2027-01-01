@@ -694,6 +694,9 @@ function vTag(g){
     return phones?h+say('Besprecht euch: Wer könnte ein Werwolf sein? Danach stimmt ihr auf dem Handy ab.')+byHand('Ohne Handys entscheiden')+foot('Abstimmung freigeben','vote')
       :h+`<p>Wen verurteilt das Dorf?</p>`+picks(cands(g))+tie(g)+byHand()+foot(SEL.length?'Verurteilen':'Niemanden verurteilen','condemn',false,'',SEL.length?'Ausgewählt: '+nm(SEL[0]):'')}
   const t=tally(g,VOTES),cap=g.vote.cap,open=g.vote.open,mx=Math.max(1,...Object.values(t.c)),man=g.players.some(p=>!p.uid&&mayVote(g,p)),all=t.can>0&&!t.miss.length;CH={min:0,max:1};
+  /* Vorauswahl folgt der Auszählung, bis die Spielleitung selbst tippt: Kurz nach dem Beenden können noch Stimmen eintreffen.
+     Wechselt sie dabei, sperrt lastC den Hauptknopf kurz, damit ein Tipp nicht die neue Person trifft */
+  if(!open&&!X.man){const l=t.lead.length===1?t.lead[0]:'';if(l!==(SEL[0]||'')){SEL=l?[l]:[];lastC=Date.now()}}
   const list=cands(g).slice().sort((a,b)=>(t.c[b.id]||0)-(t.c[a.id]||0));
   h+=`<div class="card"><div class="row"><div class="gr"><b>${t.given} von ${t.can} haben abgestimmt</b><div class="mu sm">${t.lead.length>1?'Gleichstand: '+und(t.lead.map(i=>esc(nm(i)))):t.lead.length?'Vorne: '+esc(nm(t.lead[0])):'Noch keine Stimmen'}</div></div><span class="bdg ${open?'g':''}">${open?'läuft':'beendet'}</span></div>${t.miss.length?`<p class="sm" style="margin:8px 0 0"><span class="mu">${open?'Es fehlen noch:':'Nicht abgestimmt:'}</span> ${t.miss.map(i=>esc(nm(i))).join(', ')}</p>`:all?'<p class="sm" style="margin:8px 0 0;color:#7ee2a6">Alle Handys haben abgestimmt.</p>':''}</div>`+
   (open?'':`<p>${cap?'Tippe an, wer Hauptmann wird.':'Tippe an, wen das Dorf verurteilt.'}</p>`)+list.map(p=>`<div class="row" style="margin-bottom:6px"><button class="pk vb gr${SEL.includes(p.id)?' on':''}" ${open?'disabled':''} data-pick="${p.id}"><i style="width:${(t.c[p.id]||0)/mx*100}%"></i><b style="float:right">${t.c[p.id]||0}</b><em style="font-style:normal">${esc(p.n)}</em><span>${esc(tag(p)||' ')}</span></button>${man?`<div class="step"><button class="ib" data-hand="${p.id},-1" aria-label="Handzeichen weniger">−</button><button class="ib" data-hand="${p.id},1" aria-label="Handzeichen mehr">+</button></div>`:''}</div>`).join('')+(man?'<p class="mu sm">Mit − und + zählst du Handzeichen von Spielern ohne Handy dazu.</p>':'');
@@ -912,7 +915,7 @@ const A={
   vote(){stopT();clearVotes();commit(()=>openVote(G()));toast('Abstimmung ist freigegeben')},
   votecap(){clearVotes();commit(()=>openVote(G(),true));toast('Wahl ist freigegeben')},
   hand(){const h=!X.hand;X={hand:h};SEL=[];render()},
-  vclose(){commit(()=>{G().vote.open=false});const t=tally(G(),VOTES);if(t.lead.length===1){SEL=[t.lead[0]];render()}},
+  vclose(){commit(()=>{G().vote.open=false})},
   condemn(){stopT();const s=SEL[0]||null;commit(()=>condemn(G(),s));fxAll(G().res.deaths.map(d=>({t:'tod',p:[d.p]})))},
   bock(){stopT();const b=bock(G());commit(()=>condemn(G(),b.id,true));fxAll(G().res.deaths.map(d=>({t:'tod',p:[d.p]})))},
   neu(){commit(()=>{H.G=null;clearVotes(true)});HIST=[];sentPriv={};save();render()},
@@ -944,7 +947,7 @@ $('#host').addEventListener('click',e=>{
   if(b=q('[data-heal]')){X.heal=X.heal===b.dataset.heal?null:b.dataset.heal;return render()}
   if(b=q('[data-off]')){const o={...H.on};SETS[+b.dataset.off][1].forEach(r=>delete H.on[r]);save();render();toast('Ausgeschaltet','Rückgängig',()=>{H.on=o;save();render()});return}
   if(b=q('[data-take]')){X.take=+b.dataset.take;return render()}
-  if(b=q('[data-pick]')){const id=b.dataset.pick,i=SEL.indexOf(id);haptic(8);if(i>=0)SEL.splice(i,1);else{SEL.push(id);if(CH&&SEL.length>CH.max)SEL.shift()}return render()}
+  if(b=q('[data-pick]')){const id=b.dataset.pick,i=SEL.indexOf(id);haptic(8);X.man=true;if(i>=0)SEL.splice(i,1);else{SEL.push(id);if(CH&&SEL.length>CH.max)SEL.shift()}return render()}
   if(b=q('[data-a]')){if(b.closest('.foot')&&Date.now()-lastC<450)return;const f=A[b.dataset.a];if(f&&!b.disabled)f()}
 });
 $('#host').addEventListener('keydown',e=>{if(e.target.id==='mn'&&e.key==='Enter')A.add()});

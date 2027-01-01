@@ -15,7 +15,7 @@ Eine Web-App, mit der eine Lehrkraft Werwolf in der Klasse leitet. Sie sagt der 
 - 26.12.2026: Zeitlimit und Hinweis bei gestörter Verbindung, automatisches Löschen vergessener Räume, „Design 2“
 - 29.12.2026: Gesten folgen dem Finger, Bewegungsregeln, Impressum und Datenschutz, Hinweis bei vollem Speicher, Scrollposition je Tab
 - 31.12.2026 (nach Praxistest mit 8 Spielern): Einsteige-Frage kam nach „Zulassen“ immer wieder, behoben; Tab Spiel mit eigenem Scrollbereich; Nachzügler per Plus
-- 01.01.2027 (Testrunde mit simulierten Schülern): Wer aus dem Warteraum entfernt wurde, blieb unbemerkt gesperrt. Jetzt sagt das Handy Bescheid, und eine neue Anmeldung geht
+- 01.01.2027 (Testrunde mit simulierten Schülern): Wer aus dem Warteraum entfernt wurde, blieb unbemerkt gesperrt. Jetzt sagt das Handy Bescheid, und eine neue Anmeldung geht. Vorauswahl nach „Abstimmung beenden“ folgt jetzt auch Stimmen, die noch knapp eintreffen
 
 ## Entscheidungen
 - Entfernen sperrt niemanden dauerhaft: Meist geht es um einen falschen Namen, und eine Sperre ließe sich mit einem privaten Tab ohnehin umgehen.
