@@ -439,6 +439,15 @@ async function answer(k,u){
   }catch(e){toast('Hat nicht geklappt. Versuch es noch einmal.')}
   save();push();render();
 }
+/* Handy aus dem Warteraum nehmen: Die Meldung wird gelöscht, damit sich die Person mit neuem Namen wieder anmelden kann.
+   H.out blendet sie nur aus, bis die Datenbank das bestätigt. Erst danach steigt rev, sonst fragt das Handy zu früh nach */
+async function kick(u){
+  const j=JOIN[u],c=H.code,set=async v=>{await db('PATCH','rooms/'+c,{['join/'+u]:v});if(H.code!==c)return false;H.rev++;return true},show=()=>{save();push();render()},free=()=>{H.out=H.out.filter(x=>x!==u)};
+  if(!j||H.out.includes(u))return;H.out.push(u);save();render();
+  try{if(!await set(null))return;delete JOIN[u];free();show();
+    toast('Entfernt','Rückgängig',async()=>{if(JOIN[u]||H.code!==c)return;try{if(await set({n:j.n})){JOIN[u]=j;show()}}catch(e){toast('Hat nicht geklappt. Versuch es noch einmal.')}})}
+  catch(e){if(H.code!==c)return;free();show();toast('Entfernen hat nicht geklappt. Versuch es noch einmal.')}
+}
 const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(x=>a[x%32]).join('')};
 
 /* Was die Schülerhandys sehen dürfen: Namen, wer lebt, aufgedeckte Rollen – nie geheime Rollen */
@@ -930,7 +939,7 @@ $('#host').addEventListener('click',e=>{
   if(b=q('[data-pl]'))return plSheet(b.dataset.pl);
   if(b=q('[data-ask]')){b.disabled=true;return void answer(b.dataset.ask,b.dataset.u)}
   if(b=q('[data-back]'))return void backQr(b.dataset.back);
-  if(b=q('[data-rm]')){const id=b.dataset.rm,m=H.man.findIndex(p=>p.id===id),o=m>=0?H.man.splice(m,1)[0]:null;if(!o)H.out.push(id);save();push();render();toast('Entfernt','Rückgängig',()=>{if(o)H.man.push(o);else H.out=H.out.filter(u=>u!==id);save();push();render()});return}
+  if(b=q('[data-rm]')){const id=b.dataset.rm,m=H.man.findIndex(p=>p.id===id),o=m>=0?H.man.splice(m,1)[0]:null;if(!o)return void kick(id);save();push();render();toast('Entfernt','Rückgängig',()=>{H.man.push(o);save();push();render()});return}
   if(b=q('[data-hand]')){const[id,d]=b.dataset.hand.split(',');const h=G().vote.hand;h[id]=int((h[id]||0)+ +d,0,MAX);save();return render()}
   if(b=q('[data-heal]')){X.heal=X.heal===b.dataset.heal?null:b.dataset.heal;return render()}
   if(b=q('[data-off]')){const o={...H.on};SETS[+b.dataset.off][1].forEach(r=>delete H.on[r]);save();render();toast('Ausgeschaltet','Rückgängig',()=>{H.on=o;save();render()});return}
@@ -965,7 +974,7 @@ function startStudent(code,back){
   if(!ST.joined&&AU)(async()=>{try{await token();const x=await db('GET','rooms/'+code+'/join/'+AU.uid),n=name(x&&x.n);if(n){ST.joined={code,n};LS.set('join',ST.joined);ST.sig='';sRender();if(back)toast('Willkommen zurück, '+n+'!')}else if(back)toast('Dieser QR-Code gilt nicht mehr. Lass dir einen neuen zeigen.')}catch(e){}})();
   stream('rooms/'+code+'/pub',v=>{const p=cleanPub(v);ST.gone=!p;
     if(p&&ST.pub&&ST.pub.phase!==p.phase){ST.flip=false;haptic(p.phase==='tag'?40:12)}
-    if(p&&p.phase==='lobby'){ST.priv=null;ST.prev=-1;ST.asked='';if(ST.joined&&ST.pub&&p.rev!==ST.pub.rev)checkJoin()}
+    if(p&&p.phase==='lobby'){ST.priv=null;ST.prev=-1;ST.asked='';if((ST.joined||ST.kicked)&&(!ST.pub||p.rev!==ST.pub.rev))checkJoin()}
     if(p&&p.vote&&(!ST.pub||!ST.pub.vote||ST.pub.vote.id!==p.vote.id)){ST.my=ST.okV=null;if(p.vote.open){haptic([80,60,80]);if(!ST.pub)myVote(p.vote.id)}}
     ST.pub=p;if(p&&p.phase!=='lobby'&&p.rev!==ST.prev)getPriv(p.rev);sRender()},ok=>{ST.net=ok?'ok':'bad';sNet()});
 }
@@ -980,7 +989,8 @@ async function sendVote(){
 /* Nach dem Wiederkommen die schon abgegebene Stimme anzeigen */
 async function myVote(id){try{await token();const v=await db('GET','rooms/'+ST.code+'/votes/'+AU.uid);if(v&&v.id===id&&!ST.my&&(v.v==='-'||okPid(v.v))){ST.my=ST.okV=v.v;sRender()}}catch(e){}}
 /* Steht mein Name noch auf der Liste? Sonst wurde ich ersetzt oder abgelehnt */
-async function checkJoin(){try{await token();const x=await db('GET','rooms/'+ST.code+'/join/'+AU.uid);if(!x){if(ST.asked)toast('Die Spielleitung hat abgelehnt. Wähle deinen richtigen Namen.');ST.asked='';ST.joined=null;LS.del('join');ST.sig='';sRender()}}catch(e){}}
+async function checkJoin(){try{await token();const x=await db('GET','rooms/'+ST.code+'/join/'+AU.uid);if(!x){if(ST.asked)toast('Die Spielleitung hat abgelehnt. Wähle deinen richtigen Namen.');ST.asked='';ST.joined=null;ST.kicked=!!ST.pub&&ST.pub.phase==='lobby';LS.del('join');ST.sig='';sRender()}
+  else if(ST.kicked&&name(x.n)){ST.kicked=false;ST.joined={code:ST.code,n:name(x.n)};LS.set('join',ST.joined);ST.sig='';sRender()}}catch(e){}}
 /* Anfrage an die Spielleitung: „Ich bin …“ bzw. Vormerken für die nächste Runde */
 async function ask(n){ST.busy=true;sRender();try{await token();await db('PUT',`rooms/${ST.code}/join/${AU.uid}`,{n});ST.asked=n;ST.joined={code:ST.code,n};LS.set('join',ST.joined);haptic(15)}catch(e){toast('Keine Verbindung. Versuche es noch einmal.')}ST.busy=false;ST.sig='';sRender()}
 async function getPriv(rev,t=0){try{await token();const x=cleanPriv(await db('GET','rooms/'+ST.code+'/priv/'+AU.uid));if(x&&ST.priv&&(x.r!==ST.priv.r||x.pid!==ST.priv.pid)&&ST.pub&&ST.pub.phase==='karten'){ST.flip=false;toast('Du hast eine neue Karte')}
@@ -1003,7 +1013,7 @@ function sHtml(){
   if(ST.gone)return scene('nacht','Kein Spiel gefunden','')+'<p class="c">Diesen Raum gibt es nicht mehr. Scanne den aktuellen QR-Code noch einmal.</p>'+NETH();
   if(!p)return scene('nacht','Werwolf','Raum '+ST.code)+'<p class="c mu">Verbinde mit dem Spiel …</p>'+NETH();
   if(p.phase==='lobby'){
-    if(!j)return scene('nacht','Willkommen im Dorf','Raum '+ST.code)+`<label class="f" for="sn">Dein Vorname oder Spitzname</label><input id="sn" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="go"><div class="err" id="snE"></div><button class="ib acc big" id="sJ" style="margin-top:12px" ${ST.busy?'disabled':''}>${ST.busy?'Einen Moment …':'Mitspielen'}</button><p class="mu sm c" style="margin-top:10px">Bitte keinen Nachnamen eingeben. Deine Lehrkraft löscht die Namen nach dem Spiel.</p>`+NETH();
+    if(!j)return scene('nacht','Willkommen im Dorf','Raum '+ST.code)+(ST.kicked?'<p class="c" role="status" style="color:var(--acc)">Du stehst nicht mehr auf der Liste. Melde dich mit deinem Namen neu an.</p>':'')+`<label class="f" for="sn">Dein Vorname oder Spitzname</label><input id="sn" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="go"><div class="err" id="snE"></div><button class="ib acc big" id="sJ" style="margin-top:12px" ${ST.busy?'disabled':''}>${ST.busy?'Einen Moment …':'Mitspielen'}</button><p class="mu sm c" style="margin-top:10px">Bitte keinen Nachnamen eingeben. Deine Lehrkraft löscht die Namen nach dem Spiel.</p>`+NETH();
     return scene('nacht',`Hallo ${j.n}!`,'Du bist dabei.')+`<p class="big">${p.n} ${p.n===1?'Person wartet':'Personen warten'}</p><p class="c mu">Gleich bekommst du deine Karte. Lass diese Seite offen.</p><p class="c"><button class="ib" id="sN">Namen ändern</button></p>`+NETH();
   }
   const me=ST.priv&&p.players[ST.priv.pid];
@@ -1033,7 +1043,7 @@ function sRender(){const h=sHtml();if(h===ST.sig)return;ST.sig=h;const e=$('#stu
 async function join(){
   const n=name($('#sn').value);if(!n){$('#snE').textContent='Gib einen Namen ein, damit dich die anderen erkennen.';$('#sn').focus();return}
   if(ST.pub&&ST.pub.phase!=='lobby'){if(Object.values(ST.pub.players).some(x=>low(x.n)===low(n))){$('#snE').textContent='Diesen Namen gibt es schon. Nimm einen anderen.';return}return ask(n)}
-  ST.busy=true;sRender();try{await token();await db('PUT',`rooms/${ST.code}/join/${AU.uid}`,{n});ST.joined={code:ST.code,n};LS.set('join',ST.joined);haptic(15)}
+  ST.busy=true;sRender();try{await token();await db('PUT',`rooms/${ST.code}/join/${AU.uid}`,{n});ST.joined={code:ST.code,n};ST.kicked=false;LS.set('join',ST.joined);haptic(15)}
   catch(e){toast(e.status?'Beitreten hat nicht geklappt. Läuft das Spiel schon?':'Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.')}
   ST.busy=false;ST.sig='';sRender();
 }
