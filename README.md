@@ -10,6 +10,7 @@ Spielleitung und Schülerkarten für Werwolf-Runden in der Klasse.
 - **Spiel:** führt durch Nacht und Tag, mit Text zum Vorlesen, Auswahl der Personen und Animationen. „Zurück“ macht jeden Schritt rückgängig, auch nach dem Neuladen
 - **Abstimmung auf den Handys:** Die Spielleitung gibt sie frei und beendet sie, sieht wer noch fehlt und bestätigt das Ergebnis. Auch der Hauptmann wird so gewählt, seine Stimme zählt doppelt
 - **Seite verloren?** Normalen QR-Code scannen. Wird das Handy nicht erkannt, den eigenen Namen antippen; die Spielleitung lässt zu. Alternativ: Tab Spieler → Name → QR-Code zum Wiedereinsteigen
+- **Falsche Namen im Warteraum?** Tab Spieler → „Einzeln zulassen“: Neue Handys warten, bis du sie antippst. „Alle neu auswählen“ setzt auch die vorhandenen auf die Warteliste. Ab 40 Spielern warten weitere Handys von selbst
 - **Gesten:** Karten seitlich durchwischen, Fenster nach unten ziehen, vom linken Rand zurückwischen (geht auch über ×, Leiste und Pfeiltasten)
 - **Impressum und Datenschutz:** in den Optionen und auf jedem Schülerhandy ganz unten. Anbieter steht in `ANB` in `index.html`
 - **Verbindung gestört?** Ein roter Hinweis erscheint in jedem Tab, die App sendet von selbst weiter
